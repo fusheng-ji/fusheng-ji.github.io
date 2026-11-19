@@ -52,13 +52,14 @@ test("repository summaries stay visible while selected open and merged evidence 
   page.on("request", request => { if (new URL(request.url()).hostname === "api.github.com") apiRequests.push(request.url()); });
   await page.goto("/#open-source");
   const section = page.locator("#open-source-section");
+  const visibleOrder = expectedRepositoryOrder.filter(name => selected.some(pr => pr.repository === name));
   expect(await section.locator(".contribution-repository").evaluateAll(elements =>
-    elements.map(element => element.dataset.contributionRepository))).toEqual(expectedRepositoryOrder);
+    elements.map(element => element.dataset.contributionRepository))).toEqual(visibleOrder);
   const llmsResponse = await page.request.get("/llms.txt");
   expect(llmsResponse.ok()).toBe(true);
   const llms = await llmsResponse.text();
   expect([...llms.matchAll(/^- \*\*([^*]+)\*\* \([\d.]+k? stars\):/gm)].map(match => match[1])).toEqual(
-    expectedRepositoryOrder.map(name => name.split("/")[1]));
+    visibleOrder.map(name => name.split("/")[1]));
   await expect(groupFor(page, "nerfstudio-project/gsplat")).toHaveCount(0);
   await expect(section.locator(".contribution-repository-summary:visible")).toHaveCount(content.repositoryGroups.length);
   await expect(section.locator(".contribution-repository-intro:visible")).toHaveCount(content.repositoryGroups.length);
@@ -145,8 +146,8 @@ test("expanded evidence uses accessible status icons and concise mechanisms with
 test("status transitions add independent native disclosures and reload restores collapsed state", async ({ page }) => {
   const snapshot = structuredClone(seedSnapshot);
   for (const pr of snapshot.pullRequests) { pr.status = "open"; pr.mergedAt = null; }
-  await serveFixture(page, snapshot);
-  await expect(page.locator(".contribution-disclosure")).toHaveCount(content.repositoryGroups.length);
+  const allOpen = await serveFixture(page, snapshot);
+  await expect(page.locator(".contribution-disclosure")).toHaveCount(allOpen.repositoryGroups.length);
   await expect(page.locator('[data-contribution-state="open"]')).toHaveCount(selection.length);
   await expect(page.locator(".contribution-repository-summary:visible")).toHaveCount(new Set(selection.map(pr => pr.repository)).size);
   for (const pr of snapshot.pullRequests) {
