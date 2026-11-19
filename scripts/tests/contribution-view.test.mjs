@@ -43,10 +43,10 @@ test("filtering hidden PRs preserves the remaining editorial order", () => {
   const snapshot = clone(seedSnapshot);
   const fastVideo = () => view(snapshot).repositoryGroups.find(group => group.name === "hao-ai-lab/FastVideo");
   snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === 1900).status = "merged";
-  assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), [1900, 1903, 1899]);
+  assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), [1900, 1903, 1899, 2058]);
   for (const status of ["draft", "closed"]) {
     snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === 1903).status = status;
-    assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), [1900, 1899]);
+    assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), [1900, 1899, 2058]);
   }
 });
 
@@ -98,20 +98,21 @@ test("five-per-repository cap preserves technical priority independently of stat
   });
   const result = view(snapshot, [...selection, ...extras]);
   const group = result.repositoryGroups.find(repo => repo.name === base.repository);
-  assert.deepEqual(group.pullRequests.map(pr => pr.number), [1900, 1903, 1899, 2000, 2001]);
-  assert.equal(result.summary.total, selection.length + 2);
+  assert.deepEqual(group.pullRequests.map(pr => pr.number), [1900, 1903, 1899, 2058, 2000]);
+  assert.equal(result.summary.total, selection.length + 1);
   for (const pr of snapshot.pullRequests.filter(pr => pr.repository === base.repository)) {
     pr.status = "merged";
     pr.mergedAt = "2026-10-06T06:17:00Z";
   }
   const allMerged = view(snapshot, [...selection, ...extras]).repositoryGroups.find(repo => repo.name === base.repository);
-  assert.deepEqual(mergedPRs(allMerged).map(pr => pr.number), [1900, 1903, 1899, 2000, 2001]);
+  assert.deepEqual(mergedPRs(allMerged).map(pr => pr.number), [1900, 1903, 1899, 2058, 2000]);
 });
 
-test("the six reviewed merges are included in the offline snapshot and grouped evidence", () => {
+test("the reviewed merges are included in the offline snapshot and grouped evidence", () => {
   const result = view(initialSnapshot);
   const expected = [
-    ["Dao-AILab/flash-attention", 2983], ["RL-Align/RL-Kernel", 576],
+    ["RL-Align/RL-Kernel", 701], ["RL-Align/RL-Kernel", 543], ["RL-Align/RL-Kernel", 557],
+    ["hao-ai-lab/FastVideo", 2058], ["Dao-AILab/flash-attention", 2983], ["RL-Align/RL-Kernel", 576],
     ["xdit-project/xDiT", 902], ["xdit-project/xDiT", 851],
     ["vllm-project/vllm-omni", 8450], ["vllm-project/vllm-omni", 8475],
   ];

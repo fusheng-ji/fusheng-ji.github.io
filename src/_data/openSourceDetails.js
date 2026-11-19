@@ -4,6 +4,12 @@ const detail = (repository, number, topic, linkLabel, mechanism, validation) => 
   key: `${repository}#${number}`, topic, linkLabel, mechanism, validation,
 });
 const records = [
+  detail("RL-Align/RL-Kernel", 701, "Distributed training with ring context parallelism", "Ring context parallelism for MiniMax-H3",
+    "Circulate attention keys and values across ranks and accumulate gradients in a fixed order for a 50-block MiniMax-H3 forward/backward step.",
+    "Two four-H100 nodes: all 350 sharded projection gradient digests match the single-GPU reference. Unsharded parameters were frozen for this check."),
+  detail("hao-ai-lab/FastVideo", 2058, "GPU memory management in video generation", "Reclaim negative-prompt encoder memory",
+    "Collect reference cycles between encoder layers and parameter loaders after negative-prompt encoding, then release cached CUDA blocks.",
+    "DGX Spark, Wan2.1-T2V-1.3B: allocated memory fell by 21.16 GiB before training continued."),
   detail("sgl-project/sglang", 43152, "Native diffusion execution", "Native Ovis-Image execution",
     "Native Ovis-Image 7B execution with checkpoint mapping, CFG, and TP/SP.",
     "Single-B200 exact-tier output matches pinned Diffusers bit-for-bit; four-B200 replay is validated within BF16 control error."),

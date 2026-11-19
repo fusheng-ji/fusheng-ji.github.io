@@ -4,7 +4,7 @@ export default {
   description:
     "Wenbo Ji (嵇文博) — AI researcher and engineer (TUM, Agile Robots). Specializing in controllable video generation, video world models, and high-performance ML systems (Triton/CUDA, FlashAttention SM100, SGLang, FastVideo). Seeking 2027 new grad full-time roles (worldwide relocation).",
   language: "en",
-  updated: "2026-10-31",
+  updated: "2026-11-19",
   owner: {
     name: "Wenbo Ji",
     alternateNames: ["Ji Wenbo", "嵇文博"],

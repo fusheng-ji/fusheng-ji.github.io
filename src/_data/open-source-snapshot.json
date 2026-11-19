@@ -1,12 +1,12 @@
 {
   "version": 2,
   "username": "fusheng-ji",
-  "fetchedAt": "2026-10-29T23:53:27.488Z",
+  "fetchedAt": "2026-11-19T21:57:14.723Z",
   "summary": {
-    "total": 201,
-    "merged": 100,
-    "open": 85,
-    "closed": 16,
+    "total": 213,
+    "merged": 127,
+    "open": 65,
+    "closed": 21,
     "repositories": 13
   },
   "repositories": [
@@ -16,7 +16,7 @@
       "merged": 1,
       "open": 3,
       "closed": 0,
-      "stars": 25223,
+      "stars": 25322,
       "public": true,
       "isContributor": true
     },
@@ -24,8 +24,8 @@
       "name": "facebookresearch/pytorch3d",
       "total": 5,
       "merged": 0,
-      "open": 5,
-      "closed": 0
+      "open": 1,
+      "closed": 4
     },
     {
       "name": "feifeibear/long-context-attention",
@@ -36,11 +36,11 @@
     },
     {
       "name": "hao-ai-lab/FastVideo",
-      "total": 13,
-      "merged": 4,
+      "total": 14,
+      "merged": 5,
       "open": 9,
       "closed": 0,
-      "stars": 4758,
+      "stars": 4830,
       "public": true,
       "isContributor": true
     },
@@ -48,9 +48,9 @@
       "name": "huggingface/diffusers",
       "total": 2,
       "merged": 0,
-      "open": 1,
-      "closed": 1,
-      "stars": 34833,
+      "open": 0,
+      "closed": 2,
+      "stars": 34954,
       "public": true,
       "isContributor": false
     },
@@ -60,7 +60,7 @@
       "merged": 5,
       "open": 0,
       "closed": 6,
-      "stars": 13324,
+      "stars": 13411,
       "public": true,
       "isContributor": true
     },
@@ -87,11 +87,11 @@
     },
     {
       "name": "RL-Align/RL-Kernel",
-      "total": 42,
-      "merged": 13,
-      "open": 28,
+      "total": 53,
+      "merged": 38,
+      "open": 14,
       "closed": 1,
-      "stars": 442,
+      "stars": 464,
       "public": true,
       "isContributor": true
     },
@@ -101,17 +101,17 @@
       "merged": 3,
       "open": 9,
       "closed": 4,
-      "stars": 38364,
+      "stars": 38862,
       "public": true,
       "isContributor": false
     },
     {
       "name": "vllm-project/vllm-omni",
       "total": 10,
-      "merged": 6,
-      "open": 4,
+      "merged": 7,
+      "open": 3,
       "closed": 0,
-      "stars": 7414,
+      "stars": 7851,
       "public": true,
       "isContributor": true
     },
@@ -121,7 +121,7 @@
       "merged": 68,
       "open": 10,
       "closed": 4,
-      "stars": 2748,
+      "stars": 2754,
       "public": true,
       "isContributor": true
     }
@@ -135,7 +135,7 @@
       "url": "https://github.com/sgl-project/sglang/pull/43152",
       "status": "open",
       "createdAt": "2026-10-08T17:28:07Z",
-      "updatedAt": "2026-10-24T17:48:04Z",
+      "updatedAt": "2026-11-18T15:13:52Z",
       "mergedAt": null
     },
     {
@@ -146,7 +146,7 @@
       "url": "https://github.com/sgl-project/sglang/pull/43242",
       "status": "open",
       "createdAt": "2026-10-09T00:06:14Z",
-      "updatedAt": "2026-10-24T10:42:58Z",
+      "updatedAt": "2026-11-18T15:14:25Z",
       "mergedAt": null
     },
     {
@@ -179,7 +179,7 @@
       "url": "https://github.com/Dao-AILab/flash-attention/pull/2976",
       "status": "open",
       "createdAt": "2026-10-05T22:32:04Z",
-      "updatedAt": "2026-10-24T22:13:16Z",
+      "updatedAt": "2026-11-14T02:14:02Z",
       "mergedAt": null
     },
     {
@@ -190,7 +190,7 @@
       "url": "https://github.com/Dao-AILab/flash-attention/pull/2975",
       "status": "open",
       "createdAt": "2026-10-05T22:31:32Z",
-      "updatedAt": "2026-10-23T17:40:05Z",
+      "updatedAt": "2026-11-14T02:14:04Z",
       "mergedAt": null
     },
     {
@@ -245,7 +245,7 @@
       "url": "https://github.com/hao-ai-lab/FastVideo/pull/1903",
       "status": "open",
       "createdAt": "2026-09-30T00:25:05Z",
-      "updatedAt": "2026-10-17T23:46:44Z",
+      "updatedAt": "2026-11-14T02:39:57Z",
       "mergedAt": null
     },
     {
@@ -258,6 +258,17 @@
       "createdAt": "2026-09-29T20:27:27Z",
       "updatedAt": "2026-10-07T22:14:39Z",
       "mergedAt": "2026-10-07T22:14:39Z"
+    },
+    {
+      "repository": "hao-ai-lab/FastVideo",
+      "author": "fusheng-ji",
+      "number": 2058,
+      "title": "[perf] Free the negative-prompt text encoder right after encoding",
+      "url": "https://github.com/hao-ai-lab/FastVideo/pull/2058",
+      "status": "merged",
+      "createdAt": "2026-11-02T23:42:54Z",
+      "updatedAt": "2026-11-12T19:03:21Z",
+      "mergedAt": "2026-11-12T19:02:53Z"
     },
     {
       "repository": "xdit-project/xDiT",
@@ -295,6 +306,17 @@
     {
       "repository": "RL-Align/RL-Kernel",
       "author": "fusheng-ji",
+      "number": 701,
+      "title": "[WS2][CUDA][MiniMax-H3] ws2 full model: ring context parallel, CP weight gradients and the 50-block H3 on TP x CP x SP, bitwise against the single-GPU run (RFC #420 follow-up 3/3)",
+      "url": "https://github.com/RL-Align/RL-Kernel/pull/701",
+      "status": "merged",
+      "createdAt": "2026-11-14T15:01:12Z",
+      "updatedAt": "2026-11-17T14:36:18Z",
+      "mergedAt": "2026-11-17T14:36:18Z"
+    },
+    {
+      "repository": "RL-Align/RL-Kernel",
+      "author": "fusheng-ji",
       "number": 576,
       "title": "feat(h3): h3-flash-attention-v1, optional fused strict backend for h3_full_attention",
       "url": "https://github.com/RL-Align/RL-Kernel/pull/576",
@@ -309,10 +331,10 @@
       "number": 543,
       "title": "[WS1][CUDA][Qwen3-Next] Full-model chain: vLLM rollout vs VIME recompute, raw-bit through two updates and a reload (RFC #428 stack 7/11)",
       "url": "https://github.com/RL-Align/RL-Kernel/pull/543",
-      "status": "open",
+      "status": "merged",
       "createdAt": "2026-10-11T15:28:15Z",
-      "updatedAt": "2026-10-27T10:29:11Z",
-      "mergedAt": null
+      "updatedAt": "2026-11-19T02:36:22Z",
+      "mergedAt": "2026-11-19T02:36:21Z"
     },
     {
       "repository": "RL-Align/RL-Kernel",
@@ -320,10 +342,10 @@
       "number": 557,
       "title": "[WS1][CUDA][Qwen3-Next] EP4 distributed logprob parity: expert-parallel MoE, full-model L2 bitwise on TP4 x EP4 (RFC #428 stack 10/11)",
       "url": "https://github.com/RL-Align/RL-Kernel/pull/557",
-      "status": "open",
+      "status": "merged",
       "createdAt": "2026-10-15T17:18:30Z",
-      "updatedAt": "2026-10-27T19:14:24Z",
-      "mergedAt": null
+      "updatedAt": "2026-11-19T03:28:21Z",
+      "mergedAt": "2026-11-19T03:28:21Z"
     },
     {
       "repository": "RL-Align/RL-Kernel",
@@ -333,7 +355,7 @@
       "url": "https://github.com/RL-Align/RL-Kernel/pull/495",
       "status": "open",
       "createdAt": "2026-10-07T22:40:06Z",
-      "updatedAt": "2026-10-29T11:31:28Z",
+      "updatedAt": "2026-11-14T16:37:12Z",
       "mergedAt": null
     },
     {
@@ -342,9 +364,9 @@
       "number": 14948,
       "title": "Fix missing cache contexts in Wan video-to-video",
       "url": "https://github.com/huggingface/diffusers/pull/14948",
-      "status": "open",
+      "status": "closed",
       "createdAt": "2026-10-05T12:12:42Z",
-      "updatedAt": "2026-10-11T15:17:08Z",
+      "updatedAt": "2026-11-17T22:39:34Z",
       "mergedAt": null
     }
   ]

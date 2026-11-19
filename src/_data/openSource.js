@@ -12,9 +12,9 @@ const repositorySummaries = {
   "Dao-AILab/flash-attention": "SM100 attention scheduling, asymmetric backward correctness, and NaN-safe KV-cache loads.",
   "modelscope/DiffSynth-Studio": "Memory-efficient tiled Qwen-Image VAE encoding and decoding for high-resolution generation.",
   "vllm-project/vllm-omni": "CFG-aware TeaCache isolation and request-failure recovery for diffusion serving.",
-  "hao-ai-lab/FastVideo": "Fused Triton layout transforms, Wan-VACE model integration, and SM100 attention quantization kernels.",
+  "hao-ai-lab/FastVideo": "Fused Triton layout transforms, Wan-VACE integration, SM100 attention quantization, and GPU memory reclamation during training.",
   "xdit-project/xDiT": "Wan tensor-layout optimization, sequence-parallel numerical consistency, and distributed VAE coordination.",
-  "RL-Align/RL-Kernel": "Deterministic attention and memory-efficient log-probability kernels, plus TP/EP rollout–recompute parity.",
+  "RL-Align/RL-Kernel": "Ring context parallelism for MiniMax-H3, deterministic attention, memory-efficient log-probability gradients, and Qwen3-Next rollout–recompute parity.",
 };
 
 // Concise project descriptions grounded in the upstream README; contribution
@@ -69,9 +69,11 @@ const selection = [
   featured("hao-ai-lab/FastVideo", 1900, "Fuse VSA64 scatter and layout transforms in Triton: Wan2.1-14B 50-step inference runs 1.155×/1.145× faster on one/two B200s, with bitwise-equal outputs."),
   featured("hao-ai-lab/FastVideo", 1903, "Integrate Wan-VACE 1.3B/14B control streams, checkpoint mapping, and sequence parallelism for image, video, and mask conditioning."),
   featured("hao-ai-lab/FastVideo", 1899, "Optimize SM100 Attn-QAT tiling; a fixed-batch Wan2.1-1.3B training step takes 10.9% less time on two B200s, preserving outputs and gradients bit-for-bit."),
+  featured("hao-ai-lab/FastVideo", 2058, "Reclaim the negative-prompt encoder after encoding, releasing 21.16 GiB of allocated GPU memory in a Wan2.1-1.3B training run on DGX Spark."),
   featured("xdit-project/xDiT", 861, "Restore contiguous Wan patch embeddings: two-B200 Ulysses/Ring inference latency falls 6.3%/7.0% for Wan1.3B, with bit-identical outputs."),
   featured("xdit-project/xDiT", 851, "Track valid tokens through sequence-parallel padding and joint attention; recover reference outputs across tested diffusion models on an eight-B200 node."),
   featured("xdit-project/xDiT", 902, "Coordinate data-parallel prompt sharding, output-owner ranks, and parallel VAE decoding; validate combined parallel configurations on an eight-B200 node."),
+  featured("RL-Align/RL-Kernel", 701, "Run a 50-block MiniMax-H3 forward/backward step with ring context parallelism and verify 350 sharded projection gradients against single-GPU execution."),
   featured("RL-Align/RL-Kernel", 576, "Fixed-order Triton H3 attention with batch/head-invariant forward and backward: up to 48× vs the strict deterministic reference on H100; still slower than SDPA."),
   featured("RL-Align/RL-Kernel", 543, "Integrate Qwen3-Next TP4 vLLM rollout and Megatron recompute; verify bitwise parity over two updates and checkpoint reload on four B200s (EP1)."),
   featured("RL-Align/RL-Kernel", 557, "Extend Qwen3-Next rollout–recompute parity to TP4×EP4 on four B200s using fixed-order expert routing; EP4 training remains unsupported."),
