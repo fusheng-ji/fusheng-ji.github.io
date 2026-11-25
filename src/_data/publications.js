@@ -78,6 +78,18 @@ export default [
         label: "Read the CSG-Fusion paper",
         external: true,
       },
+      {
+        type: "code",
+        url: "https://github.com/fusheng-ji/CSG_Fusion",
+        label: "View the CSG-Fusion code on GitHub",
+        external: true,
+      },
+      {
+        type: "project",
+        url: "https://fusheng-ji.github.io/CSG_Fusion/",
+        label: "Explore the CSG-Fusion project website",
+        external: true,
+      },
     ],
   },
   {
