@@ -1602,7 +1602,14 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
 }, testInfo) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await page.locator("#scene-decomposition").scrollIntoViewIfNeeded();
-  await page.locator("#scene-decomposition img").evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  await page.locator("#human-head-avatar-animation img, #scene-decomposition img").evaluateAll(images =>
+    Promise.all(images.map(image => {
+      image.loading = "eager";
+      return image.decode();
+    })),
+  );
+  expect(await page.locator("#human-head-avatar-animation img").evaluateAll(images => images.map(image => image.alt)))
+    .toEqual(["TUM Visual Computing Lab logo", "Toyota Motor Europe NV/SA logo", "Woven by Toyota logo"]);
   expect(await page.locator("#scene-decomposition img").evaluateAll(images => images.map(image => image.alt)))
     .toEqual(["University of Oxford logo", "TUM DI Lab logo"]);
 
@@ -1714,11 +1721,17 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
   expect(geometry.logoObjectFit).toBe("contain");
 
   const multipleInstitutionRows = geometry.institutionRows.filter(row => row.cards.length > 1);
-  expect(multipleInstitutionRows.map(row => row.cards.length)).toEqual([2, 2, 2]);
+  expect(multipleInstitutionRows.map(row => row.cards.length)).toEqual([2, 3, 2, 2]);
   for (const row of geometry.institutionRows) {
     expect(row.left).toBeGreaterThanOrEqual(row.mediaLeft - 1);
     expect(row.right).toBeLessThanOrEqual(row.mediaRight + 1);
     row.cards.forEach(card => expect(card.objectFit).toBe("contain"));
+    if (row.id === "human-head-avatar-animation") {
+      for (const card of row.cards) {
+        const artworkWidth = Math.min(card.imageWidth, card.imageHeight * card.naturalRatio);
+        closeTo(artworkWidth, row.cards[0].width);
+      }
+    }
     if (row.cards.length === 1) continue;
     if (testInfo.project.name.startsWith("desktop-")) {
       for (let i = 1; i < row.cards.length; i++) {

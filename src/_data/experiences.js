@@ -79,10 +79,22 @@ export default [
     area: "generation",
     logos: [
       {
-        src: "/assets/institution_logo/visual_computing_lab.svg",
-        width: 200,
-        height: 90,
+        src: "/assets/institution_logo/tum-visual-computing-trimmed.png",
+        width: 1625,
+        height: 352,
         alt: "TUM Visual Computing Lab logo",
+      },
+      {
+        src: "/assets/institution_logo/toyota-europe.svg",
+        width: 1100,
+        height: 181,
+        alt: "Toyota Motor Europe NV/SA logo",
+      },
+      {
+        src: "/assets/institution_logo/woven-by-toyota.png",
+        width: 480,
+        height: 68,
+        alt: "Woven by Toyota logo",
       },
     ],
     contributions: [

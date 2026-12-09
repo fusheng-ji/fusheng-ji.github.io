@@ -486,6 +486,19 @@ body {
     height: 36px;
   }
 
+  #human-head-avatar-animation .experience-logo-stack {
+    max-width: 180px;
+  }
+
+  #human-head-avatar-animation .experience-logo-card {
+    height: auto;
+    min-height: 42px;
+  }
+
+  #human-head-avatar-animation .experience-logo-card img {
+    height: auto !important;
+  }
+
   #scene-decomposition .experience-logo-card {
     height: auto;
   }
