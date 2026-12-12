@@ -33,6 +33,7 @@
 
 .contribution-media-stack {
   display: grid;
+  justify-items: center;
   width: min(100%, 220px);
 }
 
@@ -40,24 +41,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 82px;
+  width: min(100%, var(--entry-logo-width));
+  min-height: 42px;
 }
 
 .contribution-logo img {
   display: block;
-  width: min(180px, 100%);
+  width: 100%;
   height: auto;
   object-fit: contain;
   object-position: center;
 }
 
 .contribution-repository:is(
+  [data-contribution-repository="hao-ai-lab/FastVideo"],
   [data-contribution-repository="sgl-project/sglang"],
-  [data-contribution-repository="xdit-project/xDiT"],
-  [data-contribution-repository="hao-ai-lab/FastVideo"]
+  [data-contribution-repository="xdit-project/xDiT"]
 ) .contribution-logo img {
-  transform: scale(0.9);
-  transform-origin: center;
+  width: 90%;
 }
 
 .contribution-logo-fallback {
@@ -134,13 +135,6 @@
   margin: 0;
 }
 
-.contribution-repository-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
 .contribution-repository-title a {
   display: inline-flex;
   align-items: center;
@@ -214,11 +208,11 @@
   }
 
   .contribution-media-stack {
-    width: min(100%, 260px);
+    width: min(100%, var(--entry-logo-width));
   }
 
   .contribution-logo {
-    min-height: 72px;
+    min-height: 0;
   }
 
   .contribution-status {

@@ -212,9 +212,9 @@ test("homepage hides deferred sections and places Blog before Projects", async (
   expect(html).not.toContain('id="education-mount"');
   expect(html).not.toContain('id="awards-mount"');
   expect(await page.locator("#projects-mount").evaluate(element => element.previousElementSibling.classList.contains("blog-section-table"))).toBe(true);
-  expect(await page.locator(".blog-section-table").evaluate(element => element.previousElementSibling.id)).toBe("experiences-mount");
+  expect(await page.locator(".blog-section-table").evaluate(element => element.previousElementSibling.id)).toBe("open-source-section");
   const links = page.locator(".navbar-links a");
-  await expect(links).toHaveText(["CV", "Publications", "Open Source", "Experiences", "Blog"]);
+  await expect(links).toHaveText(["CV", "Publications", "Experiences", "Open Source", "Blog"]);
   await expect(page.locator('.navbar-links a[href="#research"], .navbar-links a[href="#education"]')).toHaveCount(0);
   if (page.viewportSize().width <= 900) {
     await page.getByRole("button", { name: "Open navigation menu" }).click();
@@ -455,7 +455,7 @@ test("core content roles use a semantic heading outline", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
 
   await expect(page.locator("h1.type-page-title")).toHaveCount(1);
-  await expect(page.locator("h2.type-section-title")).toHaveText(["News", "Research Interests", "Selected Publications", "Open Source Contributions", "Experiences", "Blog", "Projects", "Gallery"]);
+  await expect(page.locator("h2.type-section-title")).toHaveText(["News", "Research Interests", "Selected Publications", "Experiences", "Open Source Contributions", "Blog", "Projects", "Gallery"]);
   await expect(page.locator("article h3.type-entry-title")).not.toHaveCount(0);
   await expect(page.locator("article h4.type-group-label")).not.toHaveCount(0);
   await expect(page.locator(".research-arc h3.type-subsection-title")).toHaveCount(
@@ -554,23 +554,21 @@ test("entry-section headings and media share a left edge at nine widths", async 
         left,
         entries: Array.from(section.querySelectorAll("article"), article => {
           const stack = article.querySelector(".entry-visual-stack, .experience-logo-stack");
-          const imageBox = stack.querySelector("img").getBoundingClientRect();
-          const cardBox = stack.querySelector("img").parentElement.getBoundingClientRect();
+          const stackBox = stack.getBoundingClientRect();
+          const firstImage = stack.querySelector("img");
+          const cardBox = firstImage.parentElement.getBoundingClientRect();
           return {
             id: article.id,
+            isExperience: article.classList.contains("career-entry"),
             left: article.getBoundingClientRect().left,
-            stackLeft: stack.getBoundingClientRect().left,
-            imageLeft: stack.querySelector("img").getBoundingClientRect().left,
-            imageCenterOffset: (imageBox.left + imageBox.right - cardBox.left - cardBox.right) / 2,
-            imageHeight: imageBox.height,
+            stackLeft: stackBox.left,
+            cardCenterOffset: (cardBox.left + cardBox.right - stackBox.left - stackBox.right) / 2,
+            imageLeft: firstImage.getBoundingClientRect().left,
             contentLeft: article.querySelector(".entry-content-cell").getBoundingClientRect().left,
             imagesFit: Array.from(stack.querySelectorAll("img")).every(image => {
               const imageBox = image.getBoundingClientRect();
               const cardBox = image.parentElement.getBoundingClientRect();
-              const aligned = article.id === "robot-world-model"
-                ? imageBox.left >= cardBox.left - 1
-                : Math.abs(imageBox.left - cardBox.left) <= 1;
-              return aligned && imageBox.right <= cardBox.right + 1;
+              return Math.abs(imageBox.left - cardBox.left) <= 1 && imageBox.right <= cardBox.right + 1;
             }),
           };
         }),
@@ -583,9 +581,8 @@ test("entry-section headings and media share a left edge at nine widths", async 
         const context = `${width}px ${section.id}/${entry.id}`;
         expect(Math.abs(entry.left - section.left), context).toBeLessThanOrEqual(1);
         expect(Math.abs(entry.stackLeft - section.left), context).toBeLessThanOrEqual(1);
-        if (entry.id === "robot-world-model") {
-          expect(Math.abs(entry.imageCenterOffset), context).toBeLessThanOrEqual(1);
-          expect(entry.imageHeight, context).toBe(width <= 900 ? 42 : 36);
+        if (width > 900 && entry.isExperience) {
+          expect(Math.abs(entry.cardCenterOffset), context).toBeLessThanOrEqual(1);
         } else {
           expect(Math.abs(entry.imageLeft - section.left), context).toBeLessThanOrEqual(1);
         }
@@ -600,6 +597,36 @@ test("entry-section headings and media share a left edge at nine widths", async 
     ].map(element => element.getBoundingClientRect().left));
     for (const left of contributionEdges) {
       expect(Math.abs(left - sections[0].left), `${width}px open source alignment`).toBeLessThanOrEqual(1);
+    }
+    const contributionLogos = await page.locator(".contribution-logo img").evaluateAll(images => {
+      const experienceLogo = document.querySelector(".career-entry .experience-logo-card img").getBoundingClientRect();
+      const smallerLogos = new Set(["FastVideo logo", "SGLang logo", "xDiT logo"]);
+      return images.map(image => {
+        const bounds = image.getBoundingClientRect();
+        const scale = smallerLogos.has(image.alt) ? 0.9 : 1;
+        return {
+          label: image.alt,
+          centerOffset: (bounds.left + bounds.right - experienceLogo.left - experienceLogo.right) / 2,
+          widthOffset: bounds.width - experienceLogo.width * scale,
+        };
+      });
+    });
+    expect(contributionLogos).not.toHaveLength(0);
+    for (const { label, centerOffset, widthOffset } of contributionLogos) {
+      expect(Math.abs(centerOffset), `${width}px ${label} alignment`).toBeLessThanOrEqual(1);
+      expect(Math.abs(widthOffset), `${width}px ${label} width`).toBeLessThanOrEqual(1);
+    }
+    if (width > 900) {
+      const verticalOffsets = await page.locator(".career-entry, .contribution-repository").evaluateAll(articles => articles.map(article => {
+        const logo = article.querySelector(".experience-logo-stack, .contribution-media-stack").getBoundingClientRect();
+        const content = article.querySelector(".entry-content-cell");
+        const top = content.firstElementChild.getBoundingClientRect().top;
+        const bottom = content.lastElementChild.getBoundingClientRect().bottom;
+        return { label: article.id || article.dataset.contributionRepository, offset: (logo.top + logo.bottom - top - bottom) / 2 };
+      }));
+      for (const { label, offset } of verticalOffsets) {
+        expect(Math.abs(offset), `${width}px ${label} vertical alignment`).toBeLessThanOrEqual(1);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if ([1366, 375].includes(width)) {
@@ -1372,7 +1399,7 @@ test("mentor blocks are omitted while experience data remains available", async 
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator(".career-entry .collab-section, .career-entry .collab-name")).toHaveCount(0);
   for (const experience of experiences) {
-    expect(experience.mentors.length).toBeGreaterThan(0);
+    if (experience.mentors) expect(experience.mentors.length).toBeGreaterThan(0);
     await expect(page.locator(`#${experience.id} .entry-contrib`)).toBeVisible();
   }
 });
@@ -1600,9 +1627,10 @@ test("resource text links darken without fills on hover and keyboard focus", asy
 test("homepage media layout preserves its desktop and mobile geometry", async ({
   page,
 }, testInfo) => {
+  const isDesktop = testInfo.project.name.startsWith("desktop-");
   await page.goto("/", { waitUntil: "networkidle" });
   await page.locator("#scene-decomposition").scrollIntoViewIfNeeded();
-  await page.locator("#human-head-avatar-animation img, #scene-decomposition img").evaluateAll(images =>
+  await page.locator(".career-entry .experience-logo-card img").evaluateAll(images =>
     Promise.all(images.map(image => {
       image.loading = "eager";
       return image.decode();
@@ -1633,12 +1661,10 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
       publicationContent: rect(".publication-entry .entry-content-cell"),
       publicationVisual: rect(".publication-entry .entry-visual"),
       experienceMedia: rect(".career-entry .entry-media-cell"),
-      experienceLogo: rect(".career-entry .experience-logo-card"),
       institutionRows: Array.from(document.querySelectorAll(".career-entry .experience-logo-stack"), (stack) => {
         const bounds = stack.getBoundingClientRect();
         const mediaBounds = stack.closest(".entry-media-cell").getBoundingClientRect();
         return {
-          id: stack.closest(".career-entry").id,
           width: bounds.width,
           height: bounds.height,
           left: bounds.left,
@@ -1678,7 +1704,7 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
     expect(Math.abs(actual - expected)).toBeLessThanOrEqual(tolerance);
   };
 
-  if (testInfo.project.name.startsWith("desktop-")) {
+  if (isDesktop) {
     closeTo(geometry.heroBio.width / geometry.hero.width, 0.6415, 0.001);
     closeTo(geometry.heroMedia.width / geometry.hero.width, 0.3585, 0.001);
     closeTo(geometry.portrait.width, 260);
@@ -1700,10 +1726,6 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
     );
     closeTo(geometry.publicationVisual.height, 140);
     closeTo(
-      geometry.experienceLogo.width,
-      Math.min(220, geometry.experienceMedia.width - 14),
-    );
-    closeTo(
       geometry.projectImage.width,
       Math.min(280, geometry.projectMedia.width - 14),
     );
@@ -1721,38 +1743,22 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
   expect(geometry.logoObjectFit).toBe("contain");
 
   const multipleInstitutionRows = geometry.institutionRows.filter(row => row.cards.length > 1);
-  expect(multipleInstitutionRows.map(row => row.cards.length)).toEqual([2, 3, 2, 2]);
+  expect(multipleInstitutionRows.map(row => row.cards.length)).toEqual([3, 2, 2]);
   for (const row of geometry.institutionRows) {
     expect(row.left).toBeGreaterThanOrEqual(row.mediaLeft - 1);
     expect(row.right).toBeLessThanOrEqual(row.mediaRight + 1);
-    row.cards.forEach(card => expect(card.objectFit).toBe("contain"));
-    if (row.id === "human-head-avatar-animation") {
-      for (const card of row.cards) {
-        const artworkWidth = Math.min(card.imageWidth, card.imageHeight * card.naturalRatio);
-        closeTo(artworkWidth, row.cards[0].width);
-      }
-    }
-    if (row.cards.length === 1) continue;
-    if (testInfo.project.name.startsWith("desktop-")) {
-      for (let i = 1; i < row.cards.length; i++) {
-        closeTo(row.cards[i].top - row.cards[i - 1].bottom, row.id === "robot-world-model" ? 8 : 4);
-      }
-      if (row.id === "scene-decomposition") {
-        const previousCardHeight = Math.max(64, Math.min(page.viewportSize().width * 0.07, 82));
-        for (const card of row.cards) {
-          const expectedHeight = Math.min(row.width / card.naturalRatio, previousCardHeight);
-          closeTo(card.height, expectedHeight);
-          closeTo(Math.min(card.imageHeight, card.imageWidth / card.naturalRatio), expectedHeight);
-          closeTo(Math.min(card.imageWidth, card.imageHeight * card.naturalRatio),
-            Math.min(row.width, previousCardHeight * card.naturalRatio));
-        }
-      }
-    } else {
-      closeTo(row.height, 64);
-      for (const [index, card] of row.cards.entries()) {
-        closeTo(card.top, row.cards[0].top);
-        closeTo(card.height, 64);
-        closeTo(card.width, (row.width - 12 * (row.cards.length - 1)) / row.cards.length);
+    const columnWidth = isDesktop ? row.width : (row.width - 12 * (row.cards.length - 1)) / row.cards.length;
+    const logoWidth = Math.min(180, columnWidth);
+    for (const [index, card] of row.cards.entries()) {
+      expect(card.objectFit).toBe("contain");
+      closeTo(card.width, logoWidth);
+      closeTo(card.imageWidth, logoWidth);
+      closeTo(card.imageHeight, logoWidth / card.naturalRatio);
+      if (isDesktop) {
+        closeTo((card.left + card.right) / 2, (row.left + row.right) / 2);
+        if (index > 0) closeTo(card.top - row.cards[index - 1].bottom, 4);
+      } else {
+        closeTo((card.top + card.bottom) / 2, (row.cards[0].top + row.cards[0].bottom) / 2);
         if (index > 0) closeTo(card.left - row.cards[index - 1].right, 12);
       }
     }

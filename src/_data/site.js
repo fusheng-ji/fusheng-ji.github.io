@@ -4,7 +4,7 @@ export default {
   description:
     "Wenbo Ji (嵇文博) — AI researcher and engineer (TUM, Agile Robots). Specializing in controllable video generation, video world models, and high-performance ML systems (Triton/CUDA, FlashAttention SM100, SGLang, FastVideo). Seeking 2027 new grad full-time roles (worldwide relocation).",
   language: "en",
-  updated: "2026-11-19",
+  updated: "2026-12-12",
   owner: {
     name: "Wenbo Ji",
     alternateNames: ["Ji Wenbo", "嵇文博"],
@@ -19,8 +19,8 @@ export default {
   navigation: [
     { label: "CV", url: "/assets/doc/WenboJi_CV_English.pdf", external: true },
     { label: "Publications", url: "#Publications" },
-    { label: "Open Source", url: "#open-source" },
     { label: "Experiences", url: "#experiences" },
+    { label: "Open Source", url: "#open-source" },
     { label: "Blog", url: "#blog" },
   ],
   social: [
@@ -56,6 +56,18 @@ export default {
       label: "X",
       url: "https://x.com/wenbo_ji_",
       icon: "/assets/misc/x-logo.svg",
+      external: true,
+    },
+    {
+      label: "Cosign",
+      url: "https://cosign.co/wenbo-ji",
+      icon: "/assets/misc/cosign-logo.svg",
+      external: true,
+    },
+    {
+      label: "Hugging Face",
+      url: "https://huggingface.co/fushengji",
+      icon: "/assets/misc/hugging-face-logo.svg",
       external: true,
     },
   ],

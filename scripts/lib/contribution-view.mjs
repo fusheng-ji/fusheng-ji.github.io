@@ -12,13 +12,11 @@ export function contributionView(snapshot, selection, repositorySummaries) {
     const repository = repositories.get(item.repository);
     if (!repository?.public || !pr || !["open", "merged"].includes(pr.status)) continue;
     if (!groups.has(item.repository)) {
-      const stars = repository.stars;
       groups.set(item.repository, {
         name: item.repository,
         label: item.repository.split("/")[1],
         url: `https://github.com/${item.repository}`,
-        stars,
-        starsLabel: stars >= 1000 ? `${(stars / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(stars),
+        stars: repository.stars,
         isContributor: repository.isContributor,
         technicalSummary: repositorySummaries[item.repository],
         pullRequests: [],

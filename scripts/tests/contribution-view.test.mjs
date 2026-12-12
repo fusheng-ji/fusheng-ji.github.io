@@ -7,10 +7,11 @@ const { selection, repositorySummaries, seedSnapshot: initialSnapshot } = openSo
 const mergedPRs = repository => repository.pullRequests.filter(pr => pr.status === "merged");
 const clone = value => JSON.parse(JSON.stringify(value));
 const expectedRepositoryOrder = [
+  "RL-Align/RL-Kernel",
   "Dao-AILab/flash-attention", "hao-ai-lab/FastVideo", "sgl-project/sglang",
   "xdit-project/xDiT", "modelscope/DiffSynth-Studio", "vllm-project/vllm-omni",
-  "RL-Align/RL-Kernel", "huggingface/diffusers",
 ];
+const fastVideoPriority = [2139, 2140, 1900, 1899, 2058];
 // Keep transition fixtures independent of the periodically refreshed offline snapshot.
 const seedSnapshot = clone(initialSnapshot);
 for (const pr of seedSnapshot.pullRequests) {
@@ -43,10 +44,10 @@ test("filtering hidden PRs preserves the remaining editorial order", () => {
   const snapshot = clone(seedSnapshot);
   const fastVideo = () => view(snapshot).repositoryGroups.find(group => group.name === "hao-ai-lab/FastVideo");
   snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === 1900).status = "merged";
-  assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), [1900, 1903, 1899, 2058]);
+  assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), fastVideoPriority);
   for (const status of ["draft", "closed"]) {
-    snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === 1903).status = status;
-    assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), [1900, 1899, 2058]);
+    snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === 2140).status = status;
+    assert.deepEqual(fastVideo().pullRequests.map(pr => pr.number), fastVideoPriority.filter(number => number !== 2140));
   }
 });
 
@@ -74,7 +75,7 @@ test("a new merge changes display counts and preserves higher-priority open PRs"
   merged.mergedAt = "2026-10-06T06:17:00Z";
   const before = view();
   const after = view(snapshot);
-  assert.equal(after.repositoryGroups.find(repo => repo.name === merged.repository).pullRequests[0].number, 43152);
+  assert.equal(after.repositoryGroups.find(repo => repo.name === merged.repository).pullRequests[0].number, 52100);
   assert.equal(after.summary.merged, before.summary.merged + 1);
   assert.equal(after.summary.open, before.summary.open - 1);
   assert.equal(after.summary.total, before.summary.total);
@@ -98,21 +99,22 @@ test("five-per-repository cap preserves technical priority independently of stat
   });
   const result = view(snapshot, [...selection, ...extras]);
   const group = result.repositoryGroups.find(repo => repo.name === base.repository);
-  assert.deepEqual(group.pullRequests.map(pr => pr.number), [1900, 1903, 1899, 2058, 2000]);
-  assert.equal(result.summary.total, selection.length + 1);
+  assert.deepEqual(group.pullRequests.map(pr => pr.number), fastVideoPriority);
+  assert.equal(result.summary.total, selection.length);
   for (const pr of snapshot.pullRequests.filter(pr => pr.repository === base.repository)) {
     pr.status = "merged";
     pr.mergedAt = "2026-10-06T06:17:00Z";
   }
   const allMerged = view(snapshot, [...selection, ...extras]).repositoryGroups.find(repo => repo.name === base.repository);
-  assert.deepEqual(mergedPRs(allMerged).map(pr => pr.number), [1900, 1903, 1899, 2058, 2000]);
+  assert.deepEqual(mergedPRs(allMerged).map(pr => pr.number), fastVideoPriority);
 });
 
 test("the reviewed merges are included in the offline snapshot and grouped evidence", () => {
   const result = view(initialSnapshot);
   const expected = [
-    ["RL-Align/RL-Kernel", 701], ["RL-Align/RL-Kernel", 543], ["RL-Align/RL-Kernel", 557],
-    ["hao-ai-lab/FastVideo", 2058], ["Dao-AILab/flash-attention", 2983], ["RL-Align/RL-Kernel", 576],
+    ["RL-Align/RL-Kernel", 1064], ["RL-Align/RL-Kernel", 1080], ["RL-Align/RL-Kernel", 495],
+    ["hao-ai-lab/FastVideo", 2058], ["Dao-AILab/flash-attention", 2983],
+    ["sgl-project/sglang", 43242], ["sgl-project/sglang", 44806], ["vllm-project/vllm-omni", 9321],
     ["xdit-project/xDiT", 902], ["xdit-project/xDiT", 851],
     ["vllm-project/vllm-omni", 8450], ["vllm-project/vllm-omni", 8475],
   ];
@@ -161,7 +163,7 @@ test("repository ordering, verified roles, and empty state are deterministic", (
   assert.deepEqual(view(snapshot), { repositoryGroups: [], summary: { merged: 0, open: 0, repositories: 0, total: 0 } });
 });
 
-test("flat presentation preserves repository order and the reviewed TP4/EP4 extension", async () => {
+test("flat presentation preserves repository order and the reviewed MAGI-2 extension", async () => {
   const { contributionPresentation } = await import("../lib/contribution-presentation.mjs");
   const { contributionDetails } = openSource({ configurationOnly: true });
   const result = contributionPresentation(view(), contributionDetails);
@@ -170,9 +172,9 @@ test("flat presentation preserves repository order and the reviewed TP4/EP4 exte
   for (const repository of result.repositoryGroups) {
     assert.deepEqual(repository.topics.flatMap(topic => topic.pullRequests.map(pr => pr.number)), repository.pullRequests.map(pr => pr.number));
   }
-  const replay = result.repositoryGroups.find(repo => repo.name === "RL-Align/RL-Kernel").topics.find(topic => topic.sequenceLabel);
-  assert.deepEqual(replay.pullRequests.map(pr => pr.number), [543, 557]);
-  assert.equal(replay.sequenceLabel, "TP4 validation → EP4 extension");
+  const magi = result.repositoryGroups.find(repo => repo.name === "hao-ai-lab/FastVideo").topics.find(topic => topic.sequenceLabel);
+  assert.deepEqual(magi.pullRequests.map(pr => pr.number), [2139, 2140]);
+  assert.equal(magi.sequenceLabel, "Text-to-video base → image-conditioned extension");
 });
 
 test("community star and acceptance updates do not override the reviewed repository order", async () => {
@@ -194,13 +196,13 @@ test("topic narratives and extension labels disappear with their filtered eviden
   const { contributionPresentation } = await import("../lib/contribution-presentation.mjs");
   const { contributionDetails } = openSource({ configurationOnly: true });
   const snapshot = clone(seedSnapshot);
-  snapshot.pullRequests.find(pr => pr.repository === "RL-Align/RL-Kernel" && pr.number === 557).status = "closed";
+  snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === 2140).status = "closed";
   snapshot.pullRequests.find(pr => pr.repository === "sgl-project/sglang" && pr.number === 43242).status = "draft";
   let result = contributionPresentation(view(snapshot), contributionDetails);
   assert.ok(!result.repositoryGroups.flatMap(repo => repo.topics).some(topic => topic.sequenceLabel));
   assert.ok(!result.repositoryGroups.flatMap(repo => repo.topics).some(topic => topic.title === "Sharded attention consistency"));
-  const tp4 = result.repositoryGroups.find(repo => repo.name === "RL-Align/RL-Kernel").topics.find(topic => topic.title === "Rollout/recompute reproducibility");
-  assert.deepEqual(tp4.pullRequests.map(pr => pr.number), [543]);
+  const magi = result.repositoryGroups.find(repo => repo.name === "hao-ai-lab/FastVideo").topics.find(topic => topic.title === "Native MAGI-2 audio-video inference");
+  assert.deepEqual(magi.pullRequests.map(pr => pr.number), [2139]);
   for (const pr of snapshot.pullRequests) {
     if (["RL-Align/RL-Kernel", "hao-ai-lab/FastVideo", "Dao-AILab/flash-attention"].includes(pr.repository)) pr.status = "closed";
   }

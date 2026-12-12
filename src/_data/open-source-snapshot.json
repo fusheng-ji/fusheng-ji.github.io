@@ -1,22 +1,22 @@
 {
   "version": 2,
   "username": "fusheng-ji",
-  "fetchedAt": "2026-11-19T21:57:14.723Z",
+  "fetchedAt": "2026-12-12T16:09:25.568Z",
   "summary": {
-    "total": 213,
-    "merged": 127,
-    "open": 65,
-    "closed": 21,
-    "repositories": 13
+    "total": 342,
+    "merged": 189,
+    "open": 128,
+    "closed": 25,
+    "repositories": 14
   },
   "repositories": [
     {
       "name": "Dao-AILab/flash-attention",
       "total": 4,
       "merged": 1,
-      "open": 3,
-      "closed": 0,
-      "stars": 25322,
+      "open": 2,
+      "closed": 1,
+      "stars": 25426,
       "public": true,
       "isContributor": true
     },
@@ -36,23 +36,27 @@
     },
     {
       "name": "hao-ai-lab/FastVideo",
-      "total": 14,
+      "total": 17,
       "merged": 5,
-      "open": 9,
+      "open": 12,
       "closed": 0,
-      "stars": 4830,
+      "stars": 4885,
       "public": true,
       "isContributor": true
+    },
+    {
+      "name": "hihaluemen/RL-Kernel",
+      "total": 1,
+      "merged": 0,
+      "open": 1,
+      "closed": 0
     },
     {
       "name": "huggingface/diffusers",
       "total": 2,
       "merged": 0,
       "open": 0,
-      "closed": 2,
-      "stars": 34954,
-      "public": true,
-      "isContributor": false
+      "closed": 2
     },
     {
       "name": "modelscope/DiffSynth-Studio",
@@ -60,7 +64,7 @@
       "merged": 5,
       "open": 0,
       "closed": 6,
-      "stars": 13411,
+      "stars": 13496,
       "public": true,
       "isContributor": true
     },
@@ -87,31 +91,31 @@
     },
     {
       "name": "RL-Align/RL-Kernel",
-      "total": 53,
-      "merged": 38,
-      "open": 14,
+      "total": 173,
+      "merged": 97,
+      "open": 75,
       "closed": 1,
-      "stars": 464,
+      "stars": 497,
       "public": true,
       "isContributor": true
     },
     {
       "name": "sgl-project/sglang",
-      "total": 16,
-      "merged": 3,
-      "open": 9,
-      "closed": 4,
-      "stars": 38862,
+      "total": 21,
+      "merged": 5,
+      "open": 11,
+      "closed": 5,
+      "stars": 39740,
       "public": true,
       "isContributor": false
     },
     {
       "name": "vllm-project/vllm-omni",
       "total": 10,
-      "merged": 7,
-      "open": 3,
+      "merged": 8,
+      "open": 2,
       "closed": 0,
-      "stars": 7851,
+      "stars": 8328,
       "public": true,
       "isContributor": true
     },
@@ -119,9 +123,9 @@
       "name": "xdit-project/xDiT",
       "total": 82,
       "merged": 68,
-      "open": 10,
-      "closed": 4,
-      "stars": 2754,
+      "open": 8,
+      "closed": 6,
+      "stars": 2763,
       "public": true,
       "isContributor": true
     }
@@ -130,12 +134,23 @@
     {
       "repository": "sgl-project/sglang",
       "author": "fusheng-ji",
-      "number": 43152,
-      "title": "[Feat] ovis-image: add native Ovis-Image support",
-      "url": "https://github.com/sgl-project/sglang/pull/43152",
+      "number": 52100,
+      "title": "[Feat] ovis-image: pipeline, serving, and cookbook (2/3)",
+      "url": "https://github.com/sgl-project/sglang/pull/52100",
       "status": "open",
-      "createdAt": "2026-10-08T17:28:07Z",
-      "updatedAt": "2026-11-18T15:13:52Z",
+      "createdAt": "2026-11-21T16:06:55Z",
+      "updatedAt": "2026-11-28T20:02:40Z",
+      "mergedAt": null
+    },
+    {
+      "repository": "sgl-project/sglang",
+      "author": "fusheng-ji",
+      "number": 52101,
+      "title": "[Feat] ovis-image: keep TP and Ulysses on the reference numerics (3/3)",
+      "url": "https://github.com/sgl-project/sglang/pull/52101",
+      "status": "open",
+      "createdAt": "2026-11-21T16:06:58Z",
+      "updatedAt": "2026-11-28T20:02:53Z",
       "mergedAt": null
     },
     {
@@ -144,10 +159,21 @@
       "number": 43242,
       "title": "[Fix] diffusion: keep TP/Ulysses head shards on the unsharded torch SDPA kernel",
       "url": "https://github.com/sgl-project/sglang/pull/43242",
-      "status": "open",
+      "status": "merged",
       "createdAt": "2026-10-09T00:06:14Z",
-      "updatedAt": "2026-11-18T15:14:25Z",
-      "mergedAt": null
+      "updatedAt": "2026-11-26T19:48:32Z",
+      "mergedAt": "2026-11-26T19:48:23Z"
+    },
+    {
+      "repository": "sgl-project/sglang",
+      "author": "fusheng-ji",
+      "number": 44806,
+      "title": "[Fix] minimax-h3: fix AdaLN cache slot leak on preparation failure",
+      "url": "https://github.com/sgl-project/sglang/pull/44806",
+      "status": "merged",
+      "createdAt": "2026-10-16T22:23:01Z",
+      "updatedAt": "2026-11-28T02:01:43Z",
+      "mergedAt": "2026-11-28T02:01:43Z"
     },
     {
       "repository": "sgl-project/sglang",
@@ -183,17 +209,6 @@
       "mergedAt": null
     },
     {
-      "repository": "Dao-AILab/flash-attention",
-      "author": "fusheng-ji",
-      "number": 2975,
-      "title": "[CuTe, Bwd, SM100] Fix dV epilogue for asymmetric head dimensions",
-      "url": "https://github.com/Dao-AILab/flash-attention/pull/2975",
-      "status": "open",
-      "createdAt": "2026-10-05T22:31:32Z",
-      "updatedAt": "2026-11-14T02:14:04Z",
-      "mergedAt": null
-    },
-    {
       "repository": "modelscope/DiffSynth-Studio",
       "author": "fusheng-ji",
       "number": 1720,
@@ -203,6 +218,17 @@
       "createdAt": "2026-09-30T22:05:06Z",
       "updatedAt": "2026-10-13T03:45:28Z",
       "mergedAt": "2026-10-13T03:45:27Z"
+    },
+    {
+      "repository": "vllm-project/vllm-omni",
+      "author": "fusheng-ji",
+      "number": 9321,
+      "title": "[Bugfix][Diffusion] Use the first-frame Conv2d in the fused Wan VAE encoder norm path",
+      "url": "https://github.com/vllm-project/vllm-omni/pull/9321",
+      "status": "merged",
+      "createdAt": "2026-10-24T01:39:41Z",
+      "updatedAt": "2026-12-11T03:54:52Z",
+      "mergedAt": "2026-12-11T03:54:52Z"
     },
     {
       "repository": "vllm-project/vllm-omni",
@@ -229,6 +255,28 @@
     {
       "repository": "hao-ai-lab/FastVideo",
       "author": "fusheng-ji",
+      "number": 2139,
+      "title": "[new-model] Port MAGI-2 Preview: 540p text-to-video with audio (1/3)",
+      "url": "https://github.com/hao-ai-lab/FastVideo/pull/2139",
+      "status": "open",
+      "createdAt": "2026-12-03T21:04:39Z",
+      "updatedAt": "2026-12-11T02:59:21Z",
+      "mergedAt": null
+    },
+    {
+      "repository": "hao-ai-lab/FastVideo",
+      "author": "fusheng-ji",
+      "number": 2140,
+      "title": "[new-model] Port MAGI-2 Preview: 540p image-to-video with audio (3/3)",
+      "url": "https://github.com/hao-ai-lab/FastVideo/pull/2140",
+      "status": "open",
+      "createdAt": "2026-12-05T20:53:17Z",
+      "updatedAt": "2026-12-09T00:09:43Z",
+      "mergedAt": null
+    },
+    {
+      "repository": "hao-ai-lab/FastVideo",
+      "author": "fusheng-ji",
       "number": 1900,
       "title": "[perf] Fuse VSA64 tile layout for SM100 inference",
       "url": "https://github.com/hao-ai-lab/FastVideo/pull/1900",
@@ -236,17 +284,6 @@
       "createdAt": "2026-09-29T23:50:16Z",
       "updatedAt": "2026-10-07T22:31:59Z",
       "mergedAt": "2026-10-07T22:31:59Z"
-    },
-    {
-      "repository": "hao-ai-lab/FastVideo",
-      "author": "fusheng-ji",
-      "number": 1903,
-      "title": "[new-model] Add Wan2.1-VACE 1.3B/14B controllable video generation",
-      "url": "https://github.com/hao-ai-lab/FastVideo/pull/1903",
-      "status": "open",
-      "createdAt": "2026-09-30T00:25:05Z",
-      "updatedAt": "2026-11-14T02:39:57Z",
-      "mergedAt": null
     },
     {
       "repository": "hao-ai-lab/FastVideo",
@@ -306,46 +343,46 @@
     {
       "repository": "RL-Align/RL-Kernel",
       "author": "fusheng-ji",
-      "number": 701,
-      "title": "[WS2][CUDA][MiniMax-H3] ws2 full model: ring context parallel, CP weight gradients and the 50-block H3 on TP x CP x SP, bitwise against the single-GPU run (RFC #420 follow-up 3/3)",
-      "url": "https://github.com/RL-Align/RL-Kernel/pull/701",
+      "number": 1064,
+      "title": "[WS2][CUDA][MiniMax-H3] cuda_perf_closeout: the grid's base GEMMs on quack on Hopper too (768p rollout request 48.9 s -> 25.0 s on H100, same bytes)",
+      "url": "https://github.com/RL-Align/RL-Kernel/pull/1064",
       "status": "merged",
-      "createdAt": "2026-11-14T15:01:12Z",
-      "updatedAt": "2026-11-17T14:36:18Z",
-      "mergedAt": "2026-11-17T14:36:18Z"
+      "createdAt": "2026-12-09T22:12:49Z",
+      "updatedAt": "2026-12-10T15:46:47Z",
+      "mergedAt": "2026-12-10T12:33:51Z"
     },
     {
       "repository": "RL-Align/RL-Kernel",
       "author": "fusheng-ji",
-      "number": 576,
-      "title": "feat(h3): h3-flash-attention-v1, optional fused strict backend for h3_full_attention",
-      "url": "https://github.com/RL-Align/RL-Kernel/pull/576",
-      "status": "merged",
-      "createdAt": "2026-10-22T23:26:43Z",
-      "updatedAt": "2026-10-25T12:54:27Z",
-      "mergedAt": "2026-10-25T12:54:27Z"
+      "number": 1072,
+      "title": "[WS2][CUDA][MiniMax-H3-Image] final_e2e_h3_image_cuda: strict arms on FA4, row gate true on B200 and H100 (RFC #738, on #895)",
+      "url": "https://github.com/RL-Align/RL-Kernel/pull/1072",
+      "status": "open",
+      "createdAt": "2026-12-10T00:42:16Z",
+      "updatedAt": "2026-12-10T15:24:40Z",
+      "mergedAt": null
     },
     {
       "repository": "RL-Align/RL-Kernel",
       "author": "fusheng-ji",
-      "number": 543,
-      "title": "[WS1][CUDA][Qwen3-Next] Full-model chain: vLLM rollout vs VIME recompute, raw-bit through two updates and a reload (RFC #428 stack 7/11)",
-      "url": "https://github.com/RL-Align/RL-Kernel/pull/543",
+      "number": 1080,
+      "title": "feat(megatron): bind the strict MoE layer to Megatron-core MoELayer, with Megatron and Miles routing replay (#872 task 25, 4/4)",
+      "url": "https://github.com/RL-Align/RL-Kernel/pull/1080",
       "status": "merged",
-      "createdAt": "2026-10-11T15:28:15Z",
-      "updatedAt": "2026-11-19T02:36:22Z",
-      "mergedAt": "2026-11-19T02:36:21Z"
+      "createdAt": "2026-12-10T11:46:17Z",
+      "updatedAt": "2026-12-11T18:25:00Z",
+      "mergedAt": "2026-12-11T18:25:00Z"
     },
     {
       "repository": "RL-Align/RL-Kernel",
       "author": "fusheng-ji",
-      "number": 557,
-      "title": "[WS1][CUDA][Qwen3-Next] EP4 distributed logprob parity: expert-parallel MoE, full-model L2 bitwise on TP4 x EP4 (RFC #428 stack 10/11)",
-      "url": "https://github.com/RL-Align/RL-Kernel/pull/557",
-      "status": "merged",
-      "createdAt": "2026-10-15T17:18:30Z",
-      "updatedAt": "2026-11-19T03:28:21Z",
-      "mergedAt": "2026-11-19T03:28:21Z"
+      "number": 1041,
+      "title": "[Kimi-K3.1] Full-checkpoint strict logprob across the qualified TP/PP/CP/EP cells, with an exact checked-cell table (RFC #924 item 38)",
+      "url": "https://github.com/RL-Align/RL-Kernel/pull/1041",
+      "status": "open",
+      "createdAt": "2026-12-09T16:15:11Z",
+      "updatedAt": "2026-12-10T15:49:16Z",
+      "mergedAt": null
     },
     {
       "repository": "RL-Align/RL-Kernel",
@@ -353,21 +390,10 @@
       "number": 495,
       "title": "perf(logp): fused zero-workspace backward for the generic CUDA fused logp (#174)",
       "url": "https://github.com/RL-Align/RL-Kernel/pull/495",
-      "status": "open",
+      "status": "merged",
       "createdAt": "2026-10-07T22:40:06Z",
-      "updatedAt": "2026-11-14T16:37:12Z",
-      "mergedAt": null
-    },
-    {
-      "repository": "huggingface/diffusers",
-      "author": "fusheng-ji",
-      "number": 14948,
-      "title": "Fix missing cache contexts in Wan video-to-video",
-      "url": "https://github.com/huggingface/diffusers/pull/14948",
-      "status": "closed",
-      "createdAt": "2026-10-05T12:12:42Z",
-      "updatedAt": "2026-11-17T22:39:34Z",
-      "mergedAt": null
+      "updatedAt": "2026-11-28T18:41:46Z",
+      "mergedAt": "2026-11-20T06:03:28Z"
     }
   ]
 }

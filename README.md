@@ -30,18 +30,18 @@ do not edit generated output in `_site/`.
 
 ### Open-source contributions
 
-The homepage displays 20 reviewed technical PRs in eight independent repositories
+The homepage displays reviewed technical PRs from several repositories
 as one vertical list, without category headings. The explicit repository order
 preserves the current sequence, with at most five PRs per repository. Both Open and Merged work appears
 inside native, initially closed `Selected PRs` disclosures. Each PR has an accessible
 status icon and short PR link, without tags or a repeated Open/Merged caption; drafts
 and closed-unmerged PRs are excluded.
-Repository logos, project introductions, stars, and contribution summaries
+Repository logos, project introductions, and contribution summaries
 remain visible when evidence is collapsed. Expanded evidence follows technical
 topics: a compact mechanism-and-result paragraph, then a short PR link. Keep
 hardware/model conditions and material numerical or support limits with the result.
-Only the reviewed TP4-to-EP4 extension has an explicit sequence label;
-independent patches stay parallel. Narratives are joined to the filtered view,
+Reviewed dependencies, such as the MAGI-2 image-conditioning follow-up, can have
+an explicit sequence label. Independent patches stay parallel. Narratives are joined to the filtered view,
 so a hidden PR removes its explanation and an incomplete chain loses its label.
 The section is static HTML with no browser API calls, filters, or pagination.
 

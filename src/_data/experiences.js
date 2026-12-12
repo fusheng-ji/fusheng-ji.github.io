@@ -1,6 +1,24 @@
 // Mentor profiles are linked directly; titles and affiliations are omitted to avoid ongoing upkeep.
 export default [
   {
+    id: "minimax-h3-cuda",
+    title: "Bitwise Training–Rollout Consistency for Multimodal Models",
+    date: "Dec 2026 - Now",
+    type: "Core Maintainer · RL-Kernel",
+    area: "",
+    logos: [
+      {
+        src: "/assets/open-source/rl-kernel-horizontal.webp",
+        width: 540,
+        height: 169,
+        alt: "RL-Kernel logo",
+      },
+    ],
+    contributions: [
+      "Led development of RL-Kernel’s MiniMax H3 CUDA stack, achieving bitwise rollout–recompute agreement and zero log-probability gap over 100 LoRA FlowGRPO steps on NVIDIA Hopper and Blackwell GPUs.",
+    ],
+  },
+  {
     id: "robot-world-model",
     title: "Video World Model for Robot Dexterous Manipulation",
     date: "Apr 2026 - Now",
@@ -9,16 +27,9 @@ export default [
     logos: [
       {
         src: "/assets/institution_logo/Agile_Robots_logo.svg",
-        width: 200,
-        height: 90,
+        width: 1024,
+        height: 168,
         alt: "Agile Robots SE logo",
-      },
-      {
-        src: "/assets/institution_logo/Agile-wrd-logo.png",
-        width: 200,
-        height: 72,
-        alt: "Agile WRD logo",
-        className: "experience-logo-wrd",
       },
     ],
     contributions: [
@@ -44,8 +55,8 @@ export default [
     logos: [
       {
         src: "/assets/institution_logo/visual_computing_lab.svg",
-        width: 200,
-        height: 90,
+        width: 1708,
+        height: 468,
         alt: "TUM Visual Computing Lab logo",
       },
     ],
@@ -118,21 +129,21 @@ export default [
   },
   {
     id: "dense-point-tracking",
-    title: "Dense Point Tracking",
+    title: "Efficient Dense Point Tracking in Videos",
     date: "Aug 2024 - April 2025",
     type: "Research Internship",
     area: "perception",
     logos: [
       {
         src: "/assets/institution_logo/imfusion.png",
-        width: 200,
-        height: 90,
+        width: 1340,
+        height: 183,
         alt: "ImFusion logo",
       },
       {
         src: "/assets/institution_logo/tum_camp.png",
-        width: 150,
-        height: 90,
+        width: 774,
+        height: 435,
         alt: "TUM CAMP logo",
       },
     ],
@@ -180,14 +191,14 @@ export default [
     logos: [
       {
         src: "/assets/institution_logo/oxford.png",
-        width: 200,
-        height: 90,
+        width: 1180,
+        height: 339,
         alt: "University of Oxford logo",
       },
       {
         src: "/assets/institution_logo/tum-di-lab.webp",
         width: 400,
-        height: 225,
+        height: 100,
         alt: "TUM DI Lab logo",
       },
     ],
@@ -227,8 +238,8 @@ export default [
     logos: [
       {
         src: "/assets/institution_logo/zju.png",
-        width: 200,
-        height: 90,
+        width: 1096,
+        height: 316,
         alt: "Zhejiang University logo",
       },
     ],

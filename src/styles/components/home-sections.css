@@ -391,6 +391,18 @@ ul, li {
   vertical-align: top;
   border-left: 1px solid #e3eaf0;
 }
+
+@media (min-width: 901px) {
+  :is(.career-entry, .contribution-repository) > :is(.entry-media-cell, .entry-content-cell) {
+    display: grid;
+    align-content: center;
+  }
+
+  :is(.career-entry, .contribution-repository) > .entry-media-cell {
+    padding-bottom: 20px;
+  }
+}
+
 .experience-entry .split-row {
   align-items: flex-start;
   gap: 18px;
@@ -469,33 +481,6 @@ ul, li {
 
 
 /* Hero and homepage-section responsive behavior. */
-@media (min-width: 901px) {
-  .hero-media-layout .avatar-icons,
-  .avatar-icons {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px 14px;
-    align-items: center;
-    justify-items: center;
-    width: 100%;
-    max-width: 260px;
-    margin: 20px auto 0;
-  }
-
-  .hero-media-layout .avatar-icons a,
-  .avatar-icons a {
-    width: 100%;
-    min-height: 34px;
-  }
-
-  .hero-media-layout .avatar-icons img,
-  .avatar-icons img {
-    height: 28px;
-    width: auto;
-    max-width: 100%;
-  }
-}
-
 @media (max-width: 900px) {
   .hero-name-table,
   .hero-intro-table,
@@ -568,32 +553,6 @@ ul, li {
     aspect-ratio: 1 / 1;
     margin: 0 auto;
     align-self: stretch;
-  }
-
-  .hero-media-layout .avatar-icons {
-    width: 100%;
-    max-width: 100%;
-    margin: 14px 0 0;
-    gap: 8px 4px;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-
-  .hero-media-layout .avatar-icons a {
-    flex: 0 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    padding: 6px 2px;
-    box-sizing: border-box;
-  }
-
-  .hero-media-layout .avatar-icons img {
-    height: 28px;
-    width: auto;
-    max-width: 100%;
   }
 
   .research-interest-tag {
@@ -694,21 +653,8 @@ ul, li {
 }
 
 :is(#publications-mount, #projects-mount) .entry-visual-stack,
-#experiences-mount .experience-logo-stack,
-#experiences-mount .experience-logo-card img {
+#experiences-mount .experience-logo-stack {
   margin-inline: 0 auto;
-}
-
-#experiences-mount .experience-logo-card {
-  justify-content: flex-start;
-}
-
-#robot-world-model .experience-logo-card {
-  justify-content: center;
-}
-
-#robot-world-model .experience-logo-card img {
-  margin-inline: auto;
 }
 
 .home-section > .experience-entry:first-of-type > .entry-content-cell,

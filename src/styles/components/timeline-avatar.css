@@ -19,28 +19,43 @@
   object-fit: cover;
 }
 
-/* Icons under the avatar; responsive overrides live with the hero in home-sections.css. */
+/* Icons under the avatar. */
 .avatar-icons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 16px 14px;
   width: 100%;
   max-width: 260px;
-  margin: 18px auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 14px;
-  align-items: center;
-  justify-content: center;
+  margin: 20px auto 0;
 }
 .avatar-icons a {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: auto;
-  min-height: 24px;
-  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 34px;
+}
+.avatar-icons a:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 .avatar-icons img {
   display: block;
   width: auto;
-  height: 22.5px;
-  max-height: none;
+  max-width: 100%;
+  height: 28px;
+  object-fit: contain;
+}
+
+@media (max-width: 900px) {
+  .avatar-icons {
+    max-width: 220px;
+    margin-top: 14px;
+    gap: 8px 4px;
+  }
+
+  .avatar-icons a {
+    min-height: 44px;
+  }
 }

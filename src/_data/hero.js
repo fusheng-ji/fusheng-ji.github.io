@@ -1,6 +1,6 @@
 export default {
   summary:
-    'I am an M.Sc. student at the <a href="https://www.cit.tum.de/en/cit/home/">Technical University of Munich</a> and a research intern at <a href="https://www.agile-robots.com/en/">Agile Robots SE</a>. My research focuses on <strong>controllable video generation and world models</strong>, building on a background in <strong>3D/4D representation and video tracking</strong>.',
+    'I am an M.Sc. student at the <a href="https://www.cit.tum.de/en/cit/home/">Technical University of Munich</a> and a research intern at <a href="https://www.agile-robots.com/en/">Agile Robots SE</a>. My research focuses on <strong>controllable video generation and world models</strong>, building on a background in <strong>3D/4D representation and video tracking</strong>. As a core maintainer of <a href="https://github.com/RL-Align/RL-Kernel">RL-Kernel</a>, I lead multimodal model support, focusing on bitwise training–rollout consistency.',
   availability:
     "I am seeking 27 Fall new grad roles as a Research Engineer, Research Scientist, or Member of Technical Staff (MTS) in video generation, multimodal AI, spatial intelligence, and embodied AI.",
   more: [

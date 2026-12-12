@@ -12,7 +12,7 @@ hasContributions: true
   </div>
 </header>
 
-<section class="section-table hero-intro-table" aria-label="About Wenbo Ji">
+<section class="section-table hero-intro-table" id="about" aria-label="About Wenbo Ji">
   <div class="hero-bio-cell">
     <p class="type-body">{{ hero.summary | safe }}</p>
     <p class="type-body type-body--emphasis hero-phd-line">{{ hero.availability }}</p>
@@ -86,12 +86,12 @@ hasContributions: true
   {% for publication in publications %}{% include "components/publication.njk" %}{% endfor %}
 </section>
 
-{% include "components/open-source.njk" %}
-
 <section class="home-section" id="experiences-mount" aria-labelledby="experiences">
   {{ ui.sectionHeading("experiences", "Experiences") }}
   {% for experience in experiences %}{% include "components/experience.njk" %}{% endfor %}
 </section>
+
+{% include "components/open-source.njk" %}
 
 {# Thesis temporarily omitted from the homepage; retain component and data for restoration.
 {% for document in documents %}{% include "components/document.njk" %}{% endfor %}

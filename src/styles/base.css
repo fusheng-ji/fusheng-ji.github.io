@@ -37,7 +37,10 @@ strong {
 }
 
 @media (min-width: 901px) {
-  .section-heading {
+  .section-heading,
+  .hero-intro-table,
+  .contribution-repository[id],
+  .career-entry[id] {
     scroll-margin-top: 96px;
   }
 }

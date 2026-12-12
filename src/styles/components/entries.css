@@ -463,49 +463,19 @@ body {
   color: #7b8a99;
 }
 /* Entry and document responsive behavior. */
-.career-entry .experience-logo-card img[alt="Agile Robots SE logo"],
-.career-entry .experience-logo-card img.experience-logo-wrd {
-  width: auto !important;
-  height: 36px !important;
-  max-width: 100%;
-  max-height: none;
-  margin-inline: auto;
-  object-fit: contain;
+.career-entry .experience-logo-card {
+  height: auto;
+  min-height: 42px;
+  max-width: var(--entry-logo-width);
+}
+
+.career-entry .experience-logo-card img {
+  height: auto !important;
 }
 
 @media (min-width: 901px) {
   .career-entry .experience-logo-stack {
-    row-gap: 8px;
-  }
-
-  .career-entry:not(#robot-world-model) .experience-logo-stack:has(> :nth-child(2)) {
     row-gap: 4px;
-  }
-
-  #robot-world-model .experience-logo-card {
-    height: 36px;
-  }
-
-  #human-head-avatar-animation .experience-logo-stack {
-    max-width: 180px;
-  }
-
-  #human-head-avatar-animation .experience-logo-card {
-    height: auto;
-    min-height: 42px;
-  }
-
-  #human-head-avatar-animation .experience-logo-card img {
-    height: auto !important;
-  }
-
-  #scene-decomposition .experience-logo-card {
-    height: auto;
-  }
-
-  #scene-decomposition .experience-logo-card img {
-    height: auto !important;
-    max-height: clamp(64px, 7vw, 82px);
   }
 }
 
@@ -691,19 +661,11 @@ body {
   }
 
   .career-entry .experience-logo-stack {
-    gap: 14px;
-    width: min(100%, 260px);
+    justify-items: start;
   }
 
   .career-entry .experience-logo-card {
-    height: auto;
     min-height: 0;
-  }
-
-  .career-entry .experience-logo-card img {
-    width: 100% !important;
-    height: auto !important;
-    max-height: none;
   }
 
   .entry-visual,
@@ -727,11 +689,6 @@ body {
     margin-top: 14px;
   }
 
-  .career-entry .experience-logo-card img[alt="Agile Robots SE logo"],
-  .career-entry .experience-logo-card img.experience-logo-wrd {
-    height: 42px !important;
-  }
-
   /* Keep multiple institutions in one compact row on narrow screens. */
   .career-entry .experience-logo-stack:has(> :nth-child(2)) {
     grid-auto-flow: column;
@@ -740,20 +697,6 @@ body {
     gap: 12px;
     width: min(100%, 360px);
     max-width: 360px;
-  }
-
-  .career-entry .experience-logo-stack:has(> :nth-child(2)) .experience-logo-card {
-    min-width: 0;
-    height: 64px;
-  }
-
-  .career-entry .experience-logo-stack:has(> :nth-child(2)) img {
-    width: 100% !important;
-    height: 100% !important;
-  }
-
-  .career-entry .experience-logo-stack:has(> :nth-child(2)) img:is([alt="Agile Robots SE logo"], .experience-logo-wrd) {
-    max-height: 42px;
   }
 }
 

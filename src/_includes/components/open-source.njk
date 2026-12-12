@@ -22,7 +22,8 @@ SOFTWARE.
     <div class="contributions-panel">
       <div class="contributions-list" id="contributions-list">
         {% for repository in openSource.repositoryGroups %}
-          <article class="section-table experience-entry contribution-repository" data-contribution-repository="{{ repository.name }}">
+          {% set intro = openSource.repositoryIntros[repository.name] %}
+          <article class="section-table experience-entry contribution-repository"{% if intro.role %} id="{{ repository.name | slugify }}"{% endif %} data-contribution-repository="{{ repository.name }}">
             <div class="entry-media-cell">
               <div class="contribution-media-stack">
                 <div class="contribution-logo">
@@ -39,12 +40,10 @@ SOFTWARE.
               <header class="contribution-repository-head">
                 <div class="contribution-repository-heading">
                   <h3 class="contribution-repository-title type-entry-title"><a href="{{ repository.url }}" title="{{ repository.name | escape }}" target="_blank" rel="noopener noreferrer">{{ repository.label | escape }}</a></h3>
-                  <span class="contribution-repository-stars type-meta" role="img" aria-label="{{ repository.stars }} GitHub stars" title="{{ repository.stars }} GitHub stars">
-                    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m8 1.25 2.086 4.226 4.664.678-3.375 3.29.797 4.647L8 11.897l-4.172 2.194.797-4.647L1.25 6.154l4.664-.678Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>{{ repository.starsLabel }}
-                  </span>
+                  {% if intro.role %}<span class="type-meta">{{ intro.role | escape }}</span>{% endif %}
                 </div>
               </header>
-              <p class="contribution-repository-intro type-body type-body--entry-description">{{ openSource.repositoryIntros[repository.name].text | escape }}</p>
+              <p class="contribution-repository-intro type-body type-body--entry-description">{{ intro.text | escape }}</p>
               <p class="contribution-repository-summary type-body type-body--entry-description"><strong>Contributions:</strong> {{ repository.technicalSummary | escape }}</p>
               {% if repository.pullRequests.length %}
               <details class="contribution-disclosure">

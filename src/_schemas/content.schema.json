@@ -67,7 +67,7 @@
     },
     "experience": {
       "type": "object",
-      "required": ["id", "title", "date", "type", "area", "logos", "contributions", "mentors"],
+      "required": ["id", "title", "date", "type", "area", "logos", "contributions"],
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
         "title": { "type": "string", "minLength": 1 },

@@ -8,11 +8,12 @@ const content = openSource();
 const { selection, repositorySummaries, seedSnapshot } = openSource({ configurationOnly: true });
 const selected = content.repositoryGroups.flatMap(group => group.pullRequests);
 const expectedRepositoryOrder = [
+  "RL-Align/RL-Kernel",
   "Dao-AILab/flash-attention", "hao-ai-lab/FastVideo", "sgl-project/sglang",
   "xdit-project/xDiT", "modelscope/DiffSynth-Studio", "vllm-project/vllm-omni",
-  "RL-Align/RL-Kernel", "huggingface/diffusers",
 ];
 const env = new nunjucks.Environment(new nunjucks.FileSystemLoader("src/_includes"), { autoescape: true });
+env.addFilter("slugify", value => value.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
 const template = '{% import "components/ui.njk" as ui with context %}{% include "components/open-source.njk" %}';
 const groupFor = (page, name) => page.locator(`[data-contribution-repository="${name}"]`);
 
@@ -38,7 +39,7 @@ async function expectNoOverflow(section, page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await section.evaluate(element => {
     const bounds = element.getBoundingClientRect();
-    return [...element.querySelectorAll(".contribution-media-stack, .contribution-logo, .contribution-repository-stars, .contribution-repository-intro, .contribution-repository-summary, .contribution-repository-heading, .tag, .contribution-toggle, .contribution-entry, .contribution-pr-link")]
+    return [...element.querySelectorAll(".contribution-media-stack, .contribution-logo, .contribution-repository-intro, .contribution-repository-summary, .contribution-repository-heading, .tag, .contribution-toggle, .contribution-entry, .contribution-pr-link")]
       .filter(child => child.getClientRects().length)
       .every(child => {
         const box = child.getBoundingClientRect();
@@ -58,8 +59,12 @@ test("repository summaries stay visible while selected open and merged evidence 
   const llmsResponse = await page.request.get("/llms.txt");
   expect(llmsResponse.ok()).toBe(true);
   const llms = await llmsResponse.text();
-  expect([...llms.matchAll(/^- \*\*([^*]+)\*\* \([\d.]+k? stars\):/gm)].map(match => match[1])).toEqual(
+  const contributions = llms.split(/^## /m).find(text => text.startsWith("Open Source ML Systems & Kernel Contributions\n"));
+  expect(contributions).toBeDefined();
+  expect(contributions).not.toMatch(/\([\d.]+k? stars\)/);
+  expect([...contributions.matchAll(/^- \*\*([^*]+)\*\*(?: — [^:\n]+)?:/gm)].map(match => match[1])).toEqual(
     visibleOrder.map(name => name.split("/")[1]));
+  await expect(section.locator(".contribution-repository-stars")).toHaveCount(0);
   await expect(groupFor(page, "nerfstudio-project/gsplat")).toHaveCount(0);
   await expect(section.locator(".contribution-repository-summary:visible")).toHaveCount(content.repositoryGroups.length);
   await expect(section.locator(".contribution-repository-intro:visible")).toHaveCount(content.repositoryGroups.length);
@@ -89,8 +94,6 @@ test("repository summaries stay visible while selected open and merged evidence 
     await expect(group.locator(".entry-content-cell .contribution-categories")).toHaveCount(0);
     await expect(group.locator(".contribution-repository-title a")).toHaveText(repo.label);
     await expect(group.locator(".contribution-repository-title a")).toHaveAttribute("href", repo.url);
-    await expect(group.locator(".contribution-repository-heading .contribution-repository-stars")).toHaveText(repo.starsLabel);
-    await expect(group.locator(".contribution-repository-stars")).toHaveAccessibleName(`${repo.stars} GitHub stars`);
     await expect(group.locator(".contribution-repository-intro")).toHaveText(content.repositoryIntros[repo.name].text);
     await expect(group.locator(".contribution-repository-summary")).toHaveText(`Contributions: ${repo.technicalSummary}`);
     expect(await group.locator(".entry-content-cell").evaluate(element => {
@@ -107,8 +110,8 @@ test("repository summaries stay visible while selected open and merged evidence 
   for (const pr of content.snapshot.pullRequests.filter(pr => ["closed", "draft"].includes(pr.status))) expect(html).not.toContain(pr.url);
   expect(html).not.toMatch(/data-contribution-state="(?:draft|closed)"/);
   expect(html).not.toContain("https://github.com/xdit-project/xDiT/pull/867");
-  expect(await section.evaluate(element => element.previousElementSibling.id)).toBe("publications-mount");
-  expect(await section.evaluate(element => element.nextElementSibling.id)).toBe("experiences-mount");
+  expect(await section.evaluate(element => element.previousElementSibling.id)).toBe("experiences-mount");
+  expect(await section.evaluate(element => element.nextElementSibling.classList.contains("blog-section-table"))).toBe(true);
   expect(apiRequests).toEqual([]);
 });
 
@@ -152,15 +155,14 @@ test("status transitions add independent native disclosures and reload restores 
   await expect(page.locator(".contribution-repository-summary:visible")).toHaveCount(new Set(selection.map(pr => pr.repository)).size);
   for (const pr of snapshot.pullRequests) {
     if ([42422, 2976].includes(pr.number)) { pr.status = "merged"; pr.mergedAt = "2026-10-26T06:17:00Z"; }
-    if (["huggingface/diffusers", "RL-Align/RL-Kernel"].includes(pr.repository)) pr.status = "closed";
+    if (pr.repository === "RL-Align/RL-Kernel") pr.status = "closed";
     if (pr.number === 43242) pr.status = "draft";
   }
   const fixture = await serveFixture(page, snapshot);
   expect(await page.locator(".contribution-repository").evaluateAll(elements =>
     elements.map(element => element.dataset.contributionRepository))).toEqual(expectedRepositoryOrder.filter(name =>
-    !["huggingface/diffusers", "RL-Align/RL-Kernel"].includes(name)));
+    name !== "RL-Align/RL-Kernel"));
   await expect(page.locator(".contribution-disclosure")).toHaveCount(fixture.repositoryGroups.length);
-  await expect(groupFor(page, "huggingface/diffusers")).toHaveCount(0);
   await expect(groupFor(page, "RL-Align/RL-Kernel")).toHaveCount(0);
   await expect(groupFor(page, "hao-ai-lab/FastVideo").locator("details")).toHaveCount(1);
   await expect(page.locator('[data-contribution-number="43242"]')).toHaveCount(0);
@@ -297,22 +299,24 @@ test("logos and project introductions align and collapsed and expanded contribut
       });
     });
     for (const row of geometry) {
-      for (const left of [row.left, row.mediaLeft, row.logoLeft]) {
+      for (const left of [row.left, row.mediaLeft]) {
         expect(Math.abs(left - row.headingLeft)).toBeLessThanOrEqual(1);
       }
+      const logoColumnWidth = width <= 900 ? Math.min(180, row.mediaWidth) : Math.min(220, row.mediaWidth - 14);
+      expect(row.logoLeft).toBeCloseTo(row.mediaLeft + (logoColumnWidth - row.logoWidth) / 2, 1);
       expect(row.fit).toBe("contain");
       expect(row.position).toBe("50% 50%");
       expect(row.introLeft).toBeCloseTo(row.titleLeft, 1);
       expect(row.summaryLeft).toBeCloseTo(row.introLeft, 1);
       expect(row.introTop).toBeGreaterThanOrEqual(row.titleBottom);
       expect(row.summaryTop - row.introBottom).toBeCloseTo(8, 1);
-      expect(row.imageLayoutWidth).toBeCloseTo(180, 1);
-      expect(row.imageWidth).toBeCloseTo(insetLogoRepositories.has(row.repository) ? 162 : 180, 1);
+      expect(row.imageLayoutWidth).toBeCloseTo(insetLogoRepositories.has(row.repository) ? 162 : 180, 1);
+      expect(row.imageWidth).toBeCloseTo(row.imageLayoutWidth, 1);
       expect(row.imageCenter).toBeCloseTo(row.logoCenter, 1);
       expect(row.imageCenterY).toBeCloseTo(row.logoCenterY, 1);
       expect(row.imageWidth / row.imageHeight).toBeCloseTo(row.naturalRatio, 2);
-      expect(row.logoHeight).toBeCloseTo(Math.max(width <= 900 ? 72 : 82, row.imageLayoutHeight), 1);
-      expect(row.logoWidth).toBeCloseTo(Math.min(width <= 900 ? 260 : 220, row.mediaWidth - (width <= 900 ? 0 : 14)), 1);
+      expect(row.logoHeight).toBeCloseTo(Math.max(width <= 900 ? 0 : 42, row.imageLayoutHeight), 1);
+      expect(row.logoWidth).toBeCloseTo(Math.min(180, logoColumnWidth), 1);
       if (width <= 900) {
         expect(row.mediaWidth).toBeCloseTo(row.width, 1);
         expect(row.contentTop).toBeGreaterThanOrEqual(row.mediaBottom);
