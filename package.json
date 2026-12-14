@@ -27,11 +27,11 @@
     "ajv": "8.20.0",
     "entities": "6.0.1",
     "esbuild": "0.28.1",
-    "eslint": "10.8.0",
+    "eslint": "10.17.0",
     "html-validate": "11.6.0",
     "stylelint": "17.14.1"
   },
   "overrides": {
-    "@11ty/recursive-copy": "5.0.2"
+    "@11ty/recursive-copy": "5.2.0"
   }
 }
