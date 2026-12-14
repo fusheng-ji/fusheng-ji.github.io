@@ -24,7 +24,7 @@ export default defineConfig({
     use: { viewport: { width, height } },
   })),
   webServer: {
-    command: "python3 -m http.server 4173 -d _site",
+    command: "python3 scripts/serve-test-site.py",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: true,
   },

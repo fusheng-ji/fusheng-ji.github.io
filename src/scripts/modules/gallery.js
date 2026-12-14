@@ -561,17 +561,18 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
     function openLightbox(state, opener) {
       if (!lightbox || !state || state.kind !== 'media') return;
 
-      lightboxContext = {
+      var context = {
         state: state,
         opener: opener || state.root
       };
+      lightboxContext = context;
       pauseGalleryVideoPreviews();
       renderLightbox(false);
       lightbox.hidden = false;
       document.body.classList.add('is-gallery-lightbox-open');
+      if (closeButton) closeButton.focus({ preventScroll: true });
       requestFrame(function () {
-        addClass(lightbox, 'is-open');
-        if (closeButton) closeButton.focus();
+        if (lightboxContext === context) addClass(lightbox, 'is-open');
       });
     }
 

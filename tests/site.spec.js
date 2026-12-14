@@ -1813,17 +1813,20 @@ test("gallery tabs remain keyboard-operable", async ({ page }, testInfo) => {
       testInfo.project.name.startsWith("tablet-"),
     "Desktop lightbox behavior",
   );
-  await page.goto("/");
-  await page.locator(".gallery-section").scrollIntoViewIfNeeded();
-  await expect(page.locator(".gallery-section")).not.toHaveAttribute(
-    "data-gallery-pending",
-    "",
-  );
-  const blenderTab = page.getByRole("tab", { name: "Blender Arts" });
-  await blenderTab.click();
+  await page.goto("/#gallery");
+  const tabs = page.getByRole("tablist", { name: "Gallery sections" });
+  await expect(tabs).toHaveAttribute("data-gallery-initialized", "true");
+  const lensTab = tabs.getByRole("tab", { name: "Through My Lens", exact: true });
+  const blenderTab = tabs.getByRole("tab", { name: "Blender Arts", exact: true });
+  const threeTab = tabs.getByRole("tab", { name: "Three.js Arts", exact: true });
+  await expect(lensTab).toHaveAttribute("aria-selected", "true");
+  await lensTab.press("ArrowRight");
+  await expect(blenderTab).toBeFocused();
   await expect(blenderTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#gallery-panel-blender")).toBeVisible();
-  await page.getByRole("tab", { name: "Three.js Arts", exact: true }).click();
+  await blenderTab.press("End");
+  await expect(threeTab).toBeFocused();
+  await expect(threeTab).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#gallery-panel-threejs")).toBeVisible();
   const projectTitles = await page.locator(".project-showcase-title").evaluateAll(titles =>
     titles.map(title => getComputedStyle(title).fontSize),
@@ -1838,12 +1841,31 @@ test("gallery tabs remain keyboard-operable", async ({ page }, testInfo) => {
   await expect(page.locator("#threejs-carousel")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 
-  await page.getByRole("tab", { name: "Through My Lens", exact: true }).click();
-  await page.locator('#photograph-carousel [data-gallery-position="0"] [data-gallery-open]').click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await threeTab.press("Home");
+  await expect(lensTab).toBeFocused();
+  await expect(lensTab).toHaveAttribute("aria-selected", "true");
+  const opener = page.locator('#photograph-carousel [data-gallery-position="0"] [data-gallery-open]');
+  const dialog = page.getByRole("dialog");
+  const closeButton = dialog.getByRole("button", { name: "Close gallery viewer" });
+
+  // Read focus in the same task as opening, before any animation frame can run.
+  const focusedAction = await opener.evaluate(button => {
+    button.focus();
+    button.click();
+    return document.activeElement.getAttribute("data-gallery-lightbox-action");
+  });
+  expect(focusedAction).toBe("close");
+  await expect(dialog).toBeVisible();
   await expect(page.locator(".gallery-lightbox-title")).toHaveCSS("font-size", "18px");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.press("Enter");
+  await expect(closeButton).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
 });
 
 test("homepage defers non-critical modules and third-party fonts", async ({
