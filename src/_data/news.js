@@ -1,5 +1,9 @@
 export default [
   {
+    date: "12/2026",
+    body: 'I serve as a core maintainer of <a href="https://github.com/RL-Align/RL-Kernel" class="inherit-link">RL-Kernel</a>, leading work on bitwise training–rollout consistency for multimodal models.',
+  },
+  {
     date: "04/2026",
     body: 'I joined <a href="https://www.agile-robots.com/en/" class="inherit-link">Agile Robots SE</a> as a research intern working on world models for robot dexterous manipulation.',
   },

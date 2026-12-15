@@ -1,10 +1,17 @@
+const tumVisualComputingLogo = {
+  src: "/assets/institution_logo/tum-visual-computing-trimmed.png",
+  width: 1625,
+  height: 352,
+  alt: "TUM Visual Computing Lab logo",
+};
+
 // Mentor profiles are linked directly; titles and affiliations are omitted to avoid ongoing upkeep.
 export default [
   {
     id: "minimax-h3-cuda",
     title: "Bitwise Training–Rollout Consistency for Multimodal Models",
     date: "Dec 2026 - Now",
-    type: "Core Maintainer · RL-Kernel",
+    type: "Core Maintainer",
     area: "",
     logos: [
       {
@@ -52,14 +59,7 @@ export default [
     date: "March 2026 - Now",
     type: "Master's Thesis",
     area: "generation",
-    logos: [
-      {
-        src: "/assets/institution_logo/visual_computing_lab.svg",
-        width: 1708,
-        height: 468,
-        alt: "TUM Visual Computing Lab logo",
-      },
-    ],
+    logos: [tumVisualComputingLogo],
     contributions: [
       "Developing a camera-controlled video diffusion model for controllable synthesis of human motion and scene interactions across changing viewpoints.",
     ],
@@ -89,12 +89,7 @@ export default [
     type: "Research Internship",
     area: "generation",
     logos: [
-      {
-        src: "/assets/institution_logo/tum-visual-computing-trimmed.png",
-        width: 1625,
-        height: 352,
-        alt: "TUM Visual Computing Lab logo",
-      },
+      tumVisualComputingLogo,
       {
         src: "/assets/institution_logo/toyota-europe.svg",
         width: 1100,

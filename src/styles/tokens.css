@@ -7,7 +7,7 @@
   --color-rule: #e3eaf0;
   --color-link: #1f5fa8;
   --font-sans: "Inter", "PingFang SC", "Helvetica Neue", arial, sans-serif;
-  --content-width: 1100px;
+  --content-width: 1160px;
   --page-gutter: 2.5%;
   --type-page-title-size: 40px;
   --type-page-title-size-mobile: 32px;
@@ -91,4 +91,10 @@
   --focus-ring: 2px solid #2a6fbb;
   --focus-offset: 3px;
   --transition-fast: 180ms ease;
+}
+
+@media (min-width: 901px) and (max-width: 989px) {
+  :root {
+    --page-gutter: 12px;
+  }
 }

@@ -463,6 +463,10 @@ body {
   color: #7b8a99;
 }
 /* Entry and document responsive behavior. */
+.career-entry .experience-type {
+  --type-heading-color: var(--color-text);
+}
+
 .career-entry .experience-logo-card {
   height: auto;
   min-height: 42px;
@@ -690,6 +694,7 @@ body {
   }
 
   /* Keep multiple institutions in one compact row on narrow screens. */
+  #human-motion-video-diffusion .experience-logo-stack,
   .career-entry .experience-logo-stack:has(> :nth-child(2)) {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -697,6 +702,11 @@ body {
     gap: 12px;
     width: min(100%, 360px);
     max-width: 360px;
+  }
+
+  /* Match the thesis logo to the first of the three internship logos. */
+  #human-motion-video-diffusion .experience-logo-stack {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

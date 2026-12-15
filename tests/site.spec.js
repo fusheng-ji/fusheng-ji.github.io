@@ -645,12 +645,15 @@ test("homepage entry titles wrap without truncation or overflow", async ({ page 
       const box = element.getBoundingClientRect();
       const range = document.createRange();
       range.selectNodeContents(element);
+      const fragments = Array.from(range.getClientRects());
       return {
+        experienceId: element.closest(".career-entry")?.id,
         text: element.textContent.trim(),
         size: style.fontSize,
         whiteSpace: style.whiteSpace,
         lineClamp: style.webkitLineClamp,
-        textFits: Array.from(range.getClientRects()).every(rect =>
+        lineCount: fragments.length,
+        textFits: fragments.every(rect =>
           rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.bottom <= box.bottom + 1,
         ),
       };
@@ -662,6 +665,9 @@ test("homepage entry titles wrap without truncation or overflow", async ({ page 
     expect(title.whiteSpace, title.text).toBe("normal");
     expect(title.lineClamp, title.text).toBe("none");
     expect(title.textFits, title.text).toBe(true);
+  }
+  if (page.viewportSize().width >= 901) {
+    expect(titles.find(title => title.experienceId === "minimax-h3-cuda")?.lineCount).toBe(1);
   }
 });
 
@@ -961,6 +967,8 @@ test("experience content and metadata are visible without topic badges", async (
     await expect(article.locator(".experience-side-meta")).toHaveText(experience.date);
     await expect(article.locator(".experience-type")).toHaveText(experience.type);
     await expect(article.locator(".experience-type")).toBeVisible();
+    await expect(article.locator(".experience-type")).toHaveCSS("font-size", "16px");
+    await expect(article.locator(".experience-type")).toHaveCSS("font-weight", "600");
     await expect(article.locator(".experience-type")).toHaveCSS("text-transform", "none");
     await expect(article.locator(".experience-side-meta .entry-meta")).toHaveCount(1);
     const titleBox = await article.locator(".entry-title").boundingBox();
@@ -1366,7 +1374,7 @@ test("entry metadata uses one restrained type scale", async ({ page }, testInfo)
 
   const metadataSizes = await page
     .locator(
-      ".publication-meta-row .entry-meta, .experience-side-meta .entry-meta, .project-meta-row .entry-meta, .award-year, .experience-type, .topic-location, .publication-note",
+      ".publication-meta-row .entry-meta, .experience-side-meta .entry-meta, .project-meta-row .entry-meta, .award-year, .experience-type.type-meta, .topic-location, .publication-note",
     )
     .evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element).fontSize),
@@ -1487,7 +1495,7 @@ test("mobile entry metadata remains visually subordinate", async ({
   expect(typography.experienceType).toBeLessThan(typography.entryTitle);
   expect(typography.publicationNote).toBeLessThan(typography.entryBody);
   expect(typography.entryDescription).toBe(15);
-  expect(typography.experienceType).toBe(13);
+  expect(typography.experienceType).toBe(16);
   expect(typography.entryBody).toBe(15);
   expect(typography.publicationNote).toBe(13);
   expect(typography.sectionHeading).toBe(24);
