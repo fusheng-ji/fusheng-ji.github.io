@@ -1673,6 +1673,7 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
         const bounds = stack.getBoundingClientRect();
         const mediaBounds = stack.closest(".entry-media-cell").getBoundingClientRect();
         return {
+          experienceId: stack.closest(".career-entry").id,
           width: bounds.width,
           height: bounds.height,
           left: bounds.left,
@@ -1752,10 +1753,16 @@ test("homepage media layout preserves its desktop and mobile geometry", async ({
 
   const multipleInstitutionRows = geometry.institutionRows.filter(row => row.cards.length > 1);
   expect(multipleInstitutionRows.map(row => row.cards.length)).toEqual([3, 2, 2]);
+  const thesisLogo = geometry.institutionRows.find(row => row.experienceId === "human-motion-video-diffusion").cards[0];
+  const internshipLogo = geometry.institutionRows.find(row => row.experienceId === "human-head-avatar-animation").cards[0];
+  closeTo(thesisLogo.imageWidth, internshipLogo.imageWidth);
+  closeTo(thesisLogo.left, internshipLogo.left);
+
   for (const row of geometry.institutionRows) {
     expect(row.left).toBeGreaterThanOrEqual(row.mediaLeft - 1);
     expect(row.right).toBeLessThanOrEqual(row.mediaRight + 1);
-    const columnWidth = isDesktop ? row.width : (row.width - 12 * (row.cards.length - 1)) / row.cards.length;
+    const columnCount = row.experienceId === "human-motion-video-diffusion" ? 3 : row.cards.length;
+    const columnWidth = isDesktop ? row.width : (row.width - 12 * (columnCount - 1)) / columnCount;
     const logoWidth = Math.min(180, columnWidth);
     for (const [index, card] of row.cards.entries()) {
       expect(card.objectFit).toBe("contain");
