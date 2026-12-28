@@ -1,7 +1,7 @@
 export default [
   {
     date: "12/2026",
-    body: 'I serve as a core maintainer of <a href="https://github.com/RL-Align/RL-Kernel" class="inherit-link">RL-Kernel</a>, leading work on bitwise training–rollout consistency for multimodal models.',
+    body: 'I serve as a core maintainer of <a href="https://github.com/RL-Align/RL-Kernel" class="inherit-link">RL-Kernel</a>, leading work on bitwise training–rollout consistency for multimodal models. We published our <a href="#minimax-h3-zero-mismatch-report" class="inherit-link">MiniMax H3 technical report</a> on the verl Blog.',
   },
   {
     date: "04/2026",

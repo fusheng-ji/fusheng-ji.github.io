@@ -2,6 +2,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import publications from "../src/_data/publications.js";
+import technicalReports from "../src/_data/technicalReports.js";
 import experiences from "../src/_data/experiences.js";
 import documents from "../src/_data/documents.js";
 import education from "../src/_data/education.js";
@@ -78,7 +79,7 @@ validateCollection(
 
 const areaIds = new Set(researchAreas.map((area) => area.id));
 const resourceTypes = new Set(Object.keys(site.resourceTypes));
-const allRecords = [...publications, ...experiences, ...documents, ...education, ...awards, ...projects];
+const allRecords = [...publications, ...technicalReports, ...experiences, ...documents, ...education, ...awards, ...projects];
 const ids = new Set();
 
 for (const record of allRecords) {
@@ -109,6 +110,7 @@ function assertLocalMedia(media, owner) {
 }
 
 for (const publication of publications) assertLocalMedia(publication.media, publication.id);
+for (const report of technicalReports) assertLocalMedia(report.media, report.id);
 for (const [repository, media] of Object.entries(repositoryMedia)) {
   if (!media.src.startsWith("/assets/open-source/")) throw new Error(`Non-local repository media in ${repository}`);
   assertLocalMedia(media, repository);

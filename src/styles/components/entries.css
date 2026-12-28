@@ -241,6 +241,60 @@ body {
   object-fit: contain;
   object-position: center center;
 }
+
+.technical-report-entry {
+  scroll-margin-top: 96px;
+}
+
+.technical-report-entry .entry-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.technical-report-entry .publication-meta-row {
+  margin-block-end: 0;
+}
+
+.technical-report-entry .entry-links {
+  margin-top: var(--space-entry-meta);
+}
+
+.report-details > summary {
+  box-sizing: border-box;
+  width: fit-content;
+  min-height: var(--resource-control-height);
+  padding-block: 4px;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.report-details > summary:is(:hover, :focus-visible) {
+  color: var(--color-heading);
+  text-decoration: underline;
+}
+
+.report-details > summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.report-detail-content {
+  max-width: 720px;
+  padding-top: var(--space-entry-meta);
+}
+
+.report-detail-content > h4 {
+  margin: 0;
+}
+
+.report-detail-content > h4:not(:first-child) {
+  margin-top: var(--space-entry-summary);
+}
+
+.report-detail-content > .entry-summary {
+  margin-top: var(--space-entry-meta);
+}
 .entry-byline {
   --type-secondary-color: #4a5b6d;
   max-width: 760px;
@@ -449,7 +503,8 @@ body {
 
 @media (max-width: 900px) {
   .entry-links--text,
-  .publication-actions {
+  .publication-actions,
+  .report-details {
     --resource-control-height: var(--resource-control-height-mobile);
   }
 }

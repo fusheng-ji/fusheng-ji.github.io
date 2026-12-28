@@ -86,6 +86,11 @@ hasContributions: true
   {% for publication in publications %}{% include "components/publication.njk" %}{% endfor %}
 </section>
 
+<section class="home-section" id="technical-reports-mount" aria-labelledby="technical-reports">
+  {{ ui.sectionHeading("technical-reports", "Technical Reports") }}
+  {% for report in technicalReports %}{% include "components/technical-report.njk" %}{% endfor %}
+</section>
+
 <section class="home-section" id="experiences-mount" aria-labelledby="experiences">
   {{ ui.sectionHeading("experiences", "Experiences") }}
   {% for experience in experiences %}{% include "components/experience.njk" %}{% endfor %}

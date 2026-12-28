@@ -654,7 +654,7 @@ ul, li {
 }
 
 /* Align entry-section headings and media to the article's left edge. */
-:is(#publications-mount, #experiences-mount, #projects-mount) > .section-heading-row {
+:is(#publications-mount, #technical-reports-mount, #experiences-mount, #projects-mount) > .section-heading-row {
   padding-inline: 0;
 }
 
@@ -662,7 +662,7 @@ ul, li {
   padding-inline: 0;
 }
 
-:is(#publications-mount, #projects-mount) .entry-visual-stack,
+:is(#publications-mount, #technical-reports-mount, #projects-mount) .entry-visual-stack,
 #experiences-mount .experience-logo-stack {
   margin-inline: 0 auto;
 }

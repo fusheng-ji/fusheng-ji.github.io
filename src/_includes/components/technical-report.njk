@@ -1,0 +1,27 @@
+{% import "components/ui.njk" as ui with context %}
+<article class="section-table experience-entry technical-report-entry" id="{{ report.id }}" aria-labelledby="{{ report.id }}-title">
+  <div class="entry-media-cell">
+    <div class="entry-visual-stack">
+      <div class="entry-visual">{{ ui.image(report.media, false, "teaser-img") }}</div>
+    </div>
+  </div>
+  <div class="entry-content-cell">
+    <h3 class="entry-title type-entry-title" id="{{ report.id }}-title">{{ report.title }}</h3>
+    <p class="publication-meta-row entry-meta type-meta">{{ report.outlet }} · <time datetime="{{ report.published }}">{{ report.date }}</time> · {{ report.byline }}</p>
+    <p class="entry-summary type-body type-body--entry-description">{{ report.summary }}</p>
+    <div class="entry-links entry-links--text">
+      <a class="resource-text-link type-resource-control" href="{{ report.url }}">Read on {{ report.outlet }}</a>
+    </div>
+    <details class="report-details">
+      <summary class="type-resource-control">Technical results and my contribution</summary>
+      <div class="report-detail-content">
+        <h4 class="type-group-label">Technical results</h4>
+        {% for result in report.results %}
+          <p class="entry-summary type-body type-body--entry-description">{{ result }}</p>
+        {% endfor %}
+        <h4 class="type-group-label">My contribution</h4>
+        <p class="entry-summary type-body type-body--entry-description">{{ report.contribution.text }} <a class="inherit-link" href="{{ report.contribution.creditUrl }}">Project credits</a></p>
+      </div>
+    </details>
+  </div>
+</article>

@@ -248,6 +248,7 @@ test("homepage preserves content and has no horizontal overflow", async ({
   for (const id of [
     "research",
     "Publications",
+    "technical-reports",
     "experiences",
     "projects",
     "blog",
@@ -256,7 +257,7 @@ test("homepage preserves content and has no horizontal overflow", async ({
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
   await expect(
-    page.locator("#technical-report, .technical-report-entry"),
+    page.locator("#technical-report"),
   ).toHaveCount(0);
   await expect(
     page.getByText("Object-Centric 3D Reconstruction and Decomposition", {
@@ -270,6 +271,33 @@ test("homepage preserves content and has no horizontal overflow", async ({
   );
   expect(overflow).toBeLessThanOrEqual(1);
   expect(consoleErrors).toEqual([]);
+});
+
+test("News opens the MiniMax H3 report with keyboard-accessible details", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const report = page.getByRole("article", { name: /Zero Train-Rollout Mismatch on MiniMax H3/ });
+  const newsLink = page.locator("#news-section").getByRole("link", { name: "MiniMax H3 technical report" });
+  await newsLink.click();
+  await expect(page).toHaveURL(/#minimax-h3-zero-mismatch-report$/);
+  await expect(report).toBeInViewport();
+  await expect(report.getByRole("link", { name: "Read on verl Blog" })).toHaveAttribute(
+    "href",
+    "https://verl-project.github.io/posts/2026-12-25-rl-kernel-zero-mismatch-minimax-h3/",
+  );
+  await expect.poll(() => report.getByRole("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+
+  const details = report.getByText("Technical results and my contribution", { exact: true });
+  const contribution = report.getByRole("heading", { name: "My contribution" });
+  await expect(contribution).toBeHidden();
+  await details.focus();
+  await expect(details).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(report.getByRole("heading", { name: "Technical results" })).toBeVisible();
+  await expect(contribution).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(contribution).toBeHidden();
 });
 
 test("homepage footer shows the update date without template promotion", async ({ page }) => {
@@ -455,7 +483,7 @@ test("core content roles use a semantic heading outline", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
 
   await expect(page.locator("h1.type-page-title")).toHaveCount(1);
-  await expect(page.locator("h2.type-section-title")).toHaveText(["News", "Research Interests", "Selected Publications", "Experiences", "Open Source Contributions", "Blog", "Projects", "Gallery"]);
+  await expect(page.locator("h2.type-section-title")).toHaveText(["News", "Research Interests", "Selected Publications", "Technical Reports", "Experiences", "Open Source Contributions", "Blog", "Projects", "Gallery"]);
   await expect(page.locator("article h3.type-entry-title")).not.toHaveCount(0);
   await expect(page.locator("article h4.type-group-label")).not.toHaveCount(0);
   await expect(page.locator(".research-arc h3.type-subsection-title")).toHaveCount(
