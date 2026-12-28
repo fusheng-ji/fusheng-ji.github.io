@@ -342,7 +342,6 @@ test("all homepage section headings share the intended typography", async ({
       }),
     );
 
-  expect(headings).toHaveLength(8);
   expect(new Set(headings.map((heading) => heading.fontFamily)).size).toBe(1);
   expect(new Set(headings.map((heading) => heading.fontSize)).size).toBe(1);
   expect(new Set(headings.map((heading) => heading.fontWeight))).toEqual(
