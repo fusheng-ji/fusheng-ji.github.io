@@ -8,7 +8,7 @@ body {
   scroll-behavior: smooth;
 }
 
-.publication-entry .entry-title {
+.research-entry .entry-title {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -67,33 +67,32 @@ body {
 .publication-meta-row-inline .entry-side-note {
   margin-top: 0;
 }
-#publications-mount .publication-title-stack {
+.research-entry .publication-title-stack {
   width: 100%;
 }
-#publications-mount .publication-meta-row {
+.research-entry .publication-meta-row {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
 }
-#publications-mount .publication-meta-row .entry-meta {
+.research-entry .publication-meta-row .entry-meta {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
   color: #5d6f82;
 }
-#publications-mount .publication-meta-row .entry-meta em {
+.research-entry .publication-meta-row .entry-meta em {
   font-style: normal;
 }
-#publications-mount .publication-meta-row .entry-side-note {
+.research-entry .publication-meta-row .entry-side-note {
   margin-top: 0;
 }
-.publication-entry .entry-block,
 .thesis-entry .entry-block {
   margin-top: var(--space-entry-summary);
 }
 
-.publication-entry .entry-authors,
+.research-entry .entry-block,
 .thesis-entry .entry-authors {
   margin-top: var(--space-entry-meta);
 }
@@ -226,14 +225,14 @@ body {
   width: 100%;
   overflow: hidden;
 }
-.publication-entry .entry-visual,
+.research-entry .entry-visual,
 .thesis-entry .entry-visual.is-teaser {
   min-height: 140px;
 }
 .thesis-entry .entry-visual.is-logo {
   height: 72px;
 }
-.publication-entry .entry-visual img,
+.research-entry .entry-visual img,
 .thesis-entry .entry-visual img {
   display: block;
   width: 100%;
@@ -247,19 +246,7 @@ body {
 }
 
 .technical-report-entry .entry-visual img {
-  display: block;
-  width: 100%;
-  height: auto;
-  color-scheme: light dark;
-}
-
-.technical-report-entry .publication-meta-row {
-  margin-block-end: 0;
-}
-
-.report-detail-content {
-  max-width: 720px;
-  padding-top: var(--space-entry-meta);
+  color-scheme: only light;
 }
 
 .report-detail-content > h4 {
@@ -412,7 +399,8 @@ body {
   display: none;
 }
 
-.publication-tldr > .entry-summary {
+.publication-tldr > .entry-summary,
+.publication-tldr > .report-detail-content {
   margin-top: 4px;
 }
 
@@ -589,7 +577,7 @@ body {
     display: none;
   }
 
-  #publications-mount .publication-entry .publication-meta-row {
+  .research-entry .publication-meta-row {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -649,7 +637,7 @@ body {
     margin-bottom: 22px;
   }
 
-  .publication-entry + .publication-entry,
+  .research-entry + .research-entry,
   .project-entry + .project-entry,
   .career-entry + .career-entry {
     padding-top: 20px;
@@ -705,7 +693,7 @@ body {
   }
 
   .entry-visual,
-  .publication-entry .entry-visual,
+  .research-entry .entry-visual,
   .thesis-entry .entry-visual.is-teaser,
   .project-entry .entry-visual {
     min-height: 118px;

@@ -294,7 +294,7 @@ test("News opens the MiniMax H3 report with keyboard-accessible details", async 
   await expect(details).toHaveText("TL;DR");
   await expect(details).toHaveAccessibleName(/^TL;DR — /);
   expect((await details.boundingBox()).y).toBeCloseTo((await blog.boundingBox()).y, 1);
-  const contribution = report.getByRole("heading", { name: "My contribution" });
+  const contribution = report.getByRole("heading", { name: "Personal Credits" });
   await expect(contribution).toBeHidden();
   await details.focus();
   await expect(details).toBeFocused();
