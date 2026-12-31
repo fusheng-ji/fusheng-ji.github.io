@@ -2,10 +2,20 @@ export default [
   {
     id: "minimax-h3-zero-mismatch-report",
     title: "verl-omni × RL-Kernel: Zero Train-Rollout Mismatch on MiniMax H3",
-    outlet: "verl Blog",
     date: "Dec 25, 2026",
     published: "2026-12-25",
-    url: "https://verl-project.github.io/posts/2026-12-25-rl-kernel-zero-mismatch-minimax-h3/",
+    links: [
+      {
+        type: "blog",
+        url: "https://verl-project.github.io/posts/2026-12-25-rl-kernel-zero-mismatch-minimax-h3/",
+        label: "verl Blog",
+      },
+      {
+        type: "video",
+        url: "https://rl-align.github.io/RL-Kernel/assets/blog/h3-zero-mismatch/h3-explainer.mp4",
+        external: true,
+      },
+    ],
     media: {
       src: "/assets/site-media/minimax-h3-report-cover.svg",
       width: 1200,

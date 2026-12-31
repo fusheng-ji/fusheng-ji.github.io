@@ -27,7 +27,7 @@
           <p class="entry-summary type-body type-body--entry-description">{{ report.contribution.text }}</p>
         </div>
       </details>
-      <div class="publication-resources">{{ ui.resourceLinks([{ type: "blog", url: report.url, label: report.outlet }], site, report.title + " resources", "text") }}</div>
+      <div class="publication-resources">{{ ui.resourceLinks(report.links, site, report.title + " resources", "text") }}</div>
     </div>
   </div>
 </article>

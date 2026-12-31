@@ -316,7 +316,17 @@ test("News opens the MiniMax H3 report with keyboard-accessible details", async 
   const details = report.locator("summary");
   await expect(details).toHaveText("TL;DR");
   await expect(details).toHaveAccessibleName(/^TL;DR — /);
-  expect((await details.boundingBox()).y).toBeCloseTo((await blog.boundingBox()).y, 1);
+  const video = report.getByRole("link", { name: "Video", exact: true });
+  await expect(video).toHaveAttribute(
+    "href",
+    "https://rl-align.github.io/RL-Kernel/assets/blog/h3-zero-mismatch/h3-explainer.mp4",
+  );
+  await expect(video).toHaveAttribute("target", "_blank");
+  const blogBox = await blog.boundingBox();
+  const videoBox = await video.boundingBox();
+  expect((await details.boundingBox()).y).toBeCloseTo(blogBox.y, 1);
+  expect(videoBox.y).toBeCloseTo(blogBox.y, 1);
+  expect(videoBox.x).toBeGreaterThanOrEqual(blogBox.x + blogBox.width);
   const contribution = report.getByRole("heading", { name: "Personal Credits" });
   await expect(contribution).toBeHidden();
   await details.focus();
