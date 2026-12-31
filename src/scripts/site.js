@@ -22,6 +22,16 @@ function matchesDesktop() {
   return !desktopQuery || desktopQuery.matches;
 }
 
+function scheduleAfterPaint(task) {
+  requestAnimationFrame(() => {
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(() => task(), { timeout: 120 });
+    } else {
+      setTimeout(task, 0);
+    }
+  });
+}
+
 function loadDesktopGlass() {
   if (!matchesDesktop()) return Promise.resolve();
   if (!glassPromise) {
@@ -29,7 +39,12 @@ function loadDesktopGlass() {
       loadStylesheet(document.body.dataset.desktopStylesheet),
       import("./modules/glass-nav.js"),
     ])
-      .then(([, { initSiteGlassNav }]) => initSiteGlassNav())
+      .then(([, { initSiteGlassNav }]) => new Promise((resolve) => {
+        scheduleAfterPaint(() => {
+          initSiteGlassNav();
+          resolve();
+        });
+      }))
       .catch((error) => {
         glassPromise = null;
         console.warn("Unable to load desktop navigation effects:", error);

@@ -1,477 +1,716 @@
 import { addClass, removeClass, toArray } from "./core.js";
 import { SiteGlass } from "./glass.js";
 
-  var REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)';
-  var REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-  var FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
+var REDUCED_TRANSPARENCY_QUERY = '(prefers-reduced-transparency: reduce)';
+var REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+var FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
-  var NAV_LINK_RADIUS = 16;
-  var materialFrame = 0;
-  var resizeTimer = 0;
-  var materialRect = null;
-  var materialState = {
-    x: 28,
-    y: 22,
-    activity: 0,
-    scrolled: false
-  };
+var DEFAULT_LIGHT_X = 28;
+var DEFAULT_LIGHT_Y = 18;
 
-  var NAV_LINK_GLASS_ATTRS = {
-    'data-site-glass': 'true',
-    'data-radius': String(NAV_LINK_RADIUS),
-    'data-r-offset': '0',
-    'data-frost': '0.14',
-    'data-backdrop-blur': '12',
-    'data-saturate': '1.16',
-    'data-glass-dark': 'false'
-  };
+var materialFrame = 0;
+var pillFrame = 0;
+var scrollFrame = 0;
+var resizeTimer = 0;
+var materialRect = null;
+var cachedAnchors = null;
 
-  var NAV_LINK_GLASS_ATTR_NAMES = [
-    'data-site-glass',
-    'data-radius',
-    'data-r-offset',
-    'data-frost',
-    'data-backdrop-blur',
-    'data-saturate',
-    'data-glass-dark',
-    'data-scale',
-    'data-g-offset',
-    'data-b-offset',
-    'data-blur',
-    'data-border',
-    'data-edge'
-  ];
+var materialState = {
+  x: DEFAULT_LIGHT_X,
+  y: DEFAULT_LIGHT_Y,
+  activity: 0,
+  targetX: DEFAULT_LIGHT_X,
+  targetY: DEFAULT_LIGHT_Y,
+  targetActivity: 0,
+  scrolled: false
+};
 
-  function mediaMatches(query) {
-    return Boolean(window.matchMedia && window.matchMedia(query).matches);
+var pillState = {
+  x: 0,
+  y: 0,
+  w: 0,
+  h: 34,
+  vx: 0,
+  vw: 0,
+  scale: 0.94,
+  vScale: 0,
+  glareX: 50,
+  targetX: 0,
+  targetY: 0,
+  targetW: 0,
+  targetH: 34,
+  targetGlareX: 50,
+  visible: false,
+  lastTime: 0,
+  hoveredLink: null,
+  focusedLink: null,
+  sectionLink: null,
+  activeLink: null
+};
+
+function mediaMatches(query) {
+  return Boolean(window.matchMedia && window.matchMedia(query).matches);
+}
+
+function isGlassEnabled() {
+  return !mediaMatches(REDUCED_TRANSPARENCY_QUERY);
+}
+
+function isReducedMotion() {
+  return mediaMatches(REDUCED_MOTION_QUERY);
+}
+
+function isMobileViewport() {
+  return mediaMatches('(max-width: 900px)');
+}
+
+function shouldUseNavbarGlass() {
+  return isGlassEnabled() && !isMobileViewport();
+}
+
+function shouldUseMaterialMotion() {
+  return !mediaMatches(REDUCED_TRANSPARENCY_QUERY) &&
+    !isReducedMotion() &&
+    mediaMatches(FINE_POINTER_QUERY) &&
+    !isMobileViewport();
+}
+
+function getNavbar() {
+  return document.querySelector('[data-site-glass-nav]');
+}
+
+function clamp(value, minimum, maximum) {
+  return Math.max(minimum, Math.min(maximum, value));
+}
+
+function writeMaterialCss(navbar) {
+  if (!navbar) return;
+  navbar.style.setProperty('--material-x', materialState.x.toFixed(2) + '%');
+  navbar.style.setProperty('--material-y', materialState.y.toFixed(2) + '%');
+  navbar.style.setProperty('--material-activity', materialState.activity.toFixed(3));
+  navbar.setAttribute('data-material-active', materialState.activity > 0.04 ? 'true' : 'false');
+  navbar.setAttribute('data-material-scrolled', materialState.scrolled ? 'true' : 'false');
+}
+
+function tickMaterial() {
+  var navbar = getNavbar();
+  materialFrame = 0;
+  if (!navbar) return;
+
+  if (!shouldUseMaterialMotion()) {
+    materialState.x = materialState.targetX;
+    materialState.y = materialState.targetY;
+    materialState.activity = materialState.targetActivity;
+    writeMaterialCss(navbar);
+    return;
   }
 
-  function isGlassEnabled() {
-    return !mediaMatches(REDUCED_TRANSPARENCY_QUERY);
+  materialState.x += (materialState.targetX - materialState.x) * 0.16;
+  materialState.y += (materialState.targetY - materialState.y) * 0.16;
+  materialState.activity += (materialState.targetActivity - materialState.activity) * 0.14;
+
+  var settled =
+    Math.abs(materialState.targetX - materialState.x) <= 0.06 &&
+    Math.abs(materialState.targetY - materialState.y) <= 0.06 &&
+    Math.abs(materialState.targetActivity - materialState.activity) <= 0.006;
+
+  if (settled) {
+    materialState.x = materialState.targetX;
+    materialState.y = materialState.targetY;
+    materialState.activity = materialState.targetActivity;
+    writeMaterialCss(navbar);
+    return;
   }
 
-  function shouldUseMaterialMotion() {
-    return !mediaMatches(REDUCED_TRANSPARENCY_QUERY) &&
-      !mediaMatches(REDUCED_MOTION_QUERY) &&
-      mediaMatches(FINE_POINTER_QUERY) &&
-      !isMobileViewport();
+  writeMaterialCss(navbar);
+  materialFrame = window.requestAnimationFrame(tickMaterial);
+}
+
+function scheduleMaterialRender(navbar) {
+  if (!navbar) return;
+  if (!shouldUseMaterialMotion()) {
+    if (materialFrame) {
+      window.cancelAnimationFrame(materialFrame);
+      materialFrame = 0;
+    }
+    materialState.x = materialState.targetX;
+    materialState.y = materialState.targetY;
+    materialState.activity = materialState.targetActivity;
+    writeMaterialCss(navbar);
+    return;
+  }
+  if (!materialFrame) {
+    materialFrame = window.requestAnimationFrame(tickMaterial);
+  }
+}
+
+function resetMaterialLight(navbar) {
+  materialState.targetX = DEFAULT_LIGHT_X;
+  materialState.targetY = DEFAULT_LIGHT_Y;
+  materialState.targetActivity = 0;
+  scheduleMaterialRender(navbar);
+}
+
+function updateMaterialFromPointer(navbar, event) {
+  if (!shouldUseMaterialMotion()) return;
+
+  materialRect = materialRect || navbar.getBoundingClientRect();
+  if (!materialRect.width || !materialRect.height) return;
+
+  materialState.targetX = clamp((event.clientX - materialRect.left) / materialRect.width * 100, 0, 100);
+  materialState.targetY = clamp((event.clientY - materialRect.top) / materialRect.height * 100, 0, 100);
+  materialState.targetActivity = 1;
+  scheduleMaterialRender(navbar);
+
+  if (pillState.hoveredLink && pillState.visible) {
+    var linkRect = pillState.hoveredLink.getBoundingClientRect();
+    if (linkRect.width > 0) {
+      pillState.targetGlareX = clamp((event.clientX - linkRect.left) / linkRect.width * 60 + 20, 22, 78);
+      schedulePillTick();
+    }
+  }
+}
+
+function updateMaterialFromFocus(navbar, target) {
+  var rect;
+  var navRect;
+
+  if (!target || !navbar.contains(target)) return;
+  if (!shouldUseMaterialMotion()) {
+    resetMaterialLight(navbar);
+    return;
   }
 
-  function isMobileViewport() {
-    return mediaMatches('(max-width: 900px)');
+  rect = target.getBoundingClientRect();
+  navRect = navbar.getBoundingClientRect();
+  if (!navRect.width || !navRect.height) return;
+
+  materialState.targetX = clamp((rect.left + rect.width / 2 - navRect.left) / navRect.width * 100, 0, 100);
+  materialState.targetY = clamp((rect.top + rect.height / 2 - navRect.top) / navRect.height * 100, 0, 100);
+  materialState.targetActivity = 0.72;
+  scheduleMaterialRender(navbar);
+}
+
+function syncMaterialScroll(navbar) {
+  var isScrolled = !isMobileViewport() && window.scrollY > 18;
+
+  if (
+    materialState.scrolled === isScrolled &&
+    navbar.getAttribute('data-material-scrolled') !== null
+  ) {
+    return;
   }
 
-  function getResponsiveEdge() {
-    return isMobileViewport() ? '0.13' : '0.18';
-  }
+  materialState.scrolled = isScrolled;
+  writeMaterialCss(navbar);
+}
 
-  function getNavbarRadius() {
-    return isMobileViewport() ? '0' : '30';
-  }
+function syncMaterialMode(navbar) {
+  var motionEnabled = shouldUseMaterialMotion();
 
-  function setAttrs(element, attrs) {
-    Object.keys(attrs).forEach(function (name) {
-      element.setAttribute(name, attrs[name]);
-    });
-  }
+  navbar.setAttribute('data-material-motion', motionEnabled ? 'true' : 'false');
+  materialRect = null;
 
-  function getNavbar() {
-    return document.querySelector('[data-site-glass-nav]');
-  }
-
-  function clamp(value, minimum, maximum) {
-    return Math.max(minimum, Math.min(maximum, value));
-  }
-
-  function renderMaterialState(navbar) {
-    materialFrame = 0;
-    if (!navbar) return;
-
-    navbar.style.setProperty('--material-x', materialState.x.toFixed(2) + '%');
-    navbar.style.setProperty('--material-y', materialState.y.toFixed(2) + '%');
-    navbar.style.setProperty('--material-activity', materialState.activity.toFixed(2));
-    navbar.setAttribute('data-material-active', materialState.activity > 0.05 ? 'true' : 'false');
-    navbar.setAttribute('data-material-scrolled', materialState.scrolled ? 'true' : 'false');
-  }
-
-  function scheduleMaterialRender(navbar) {
-    if (materialFrame) return;
-    materialFrame = window.requestAnimationFrame(function () {
-      renderMaterialState(navbar);
-    });
-  }
-
-  function resetMaterialLight(navbar) {
-    materialState.x = 28;
-    materialState.y = 22;
+  if (!motionEnabled) {
+    materialState.x = DEFAULT_LIGHT_X;
+    materialState.y = DEFAULT_LIGHT_Y;
     materialState.activity = 0;
-    scheduleMaterialRender(navbar);
+    materialState.targetX = DEFAULT_LIGHT_X;
+    materialState.targetY = DEFAULT_LIGHT_Y;
+    materialState.targetActivity = 0;
   }
 
-  function updateMaterialFromPointer(navbar, event) {
-    if (!shouldUseMaterialMotion()) return;
+  syncMaterialScroll(navbar);
+  writeMaterialCss(navbar);
+}
 
-    materialRect = materialRect || navbar.getBoundingClientRect();
-    if (!materialRect.width || !materialRect.height) return;
+function ensureNavLinkChip(link) {
+  var chip = link.querySelector('.nav-link-chip');
+  if (chip) return chip;
 
-    materialState.x = clamp((event.clientX - materialRect.left) / materialRect.width * 100, 0, 100);
-    materialState.y = clamp((event.clientY - materialRect.top) / materialRect.height * 100, 0, 100);
-    materialState.activity = 1;
-    scheduleMaterialRender(navbar);
+  chip = document.createElement('span');
+  chip.className = 'nav-link-chip';
+
+  while (link.firstChild) {
+    chip.appendChild(link.firstChild);
   }
 
-  function updateMaterialFromFocus(navbar, target) {
-    var rect;
-    var navRect;
+  link.appendChild(chip);
+  return chip;
+}
 
-    if (!target || !navbar.contains(target)) return;
-    if (!shouldUseMaterialMotion()) {
-      resetMaterialLight(navbar);
+function prepareNavLinks(navbar) {
+  if (!navbar) return;
+  toArray(navbar.querySelectorAll('.navbar-links > a')).forEach(ensureNavLinkChip);
+}
+
+function getLinkContainer(navbar) {
+  return navbar ? navbar.querySelector('.navbar-links') : null;
+}
+
+function ensureLiquidPill(navbar) {
+  var container = getLinkContainer(navbar);
+  if (!container) return null;
+
+  var pill = container.querySelector(':scope > .nav-liquid-pill');
+  if (!pill) {
+    pill = document.createElement('span');
+    pill.className = 'nav-liquid-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    container.insertBefore(pill, container.firstChild);
+  }
+  return pill;
+}
+
+function removeLiquidPill(navbar) {
+  if (pillFrame) {
+    window.cancelAnimationFrame(pillFrame);
+    pillFrame = 0;
+  }
+  pillState.visible = false;
+  pillState.hoveredLink = null;
+  pillState.focusedLink = null;
+  pillState.sectionLink = null;
+  setActiveLinkClass(navbar, null);
+
+  var container = getLinkContainer(navbar);
+  if (!container) return;
+  var pill = container.querySelector(':scope > .nav-liquid-pill');
+  if (pill && pill.parentNode) {
+    pill.parentNode.removeChild(pill);
+  }
+}
+
+function setActiveLinkClass(navbar, nextLink) {
+  if (pillState.activeLink === nextLink) return;
+  if (pillState.activeLink) {
+    removeClass(pillState.activeLink, 'is-nav-glass-active');
+    var prevChip = pillState.activeLink.querySelector('.nav-link-chip');
+    if (prevChip) removeClass(prevChip, 'is-nav-glass-active');
+  }
+  pillState.activeLink = nextLink;
+  if (nextLink) {
+    addClass(nextLink, 'is-nav-glass-active');
+    var nextChip = nextLink.querySelector('.nav-link-chip');
+    if (nextChip) addClass(nextChip, 'is-nav-glass-active');
+  }
+}
+
+function writePillCss(pill) {
+  if (!pill) return;
+
+  var speed = Math.min(1, Math.abs(pillState.vx) / 880);
+  var stretchX = pillState.scale * (1 + speed * 0.068);
+  var stretchY = pillState.scale * (1 - speed * 0.035);
+
+  pill.style.setProperty('--pill-x', pillState.x.toFixed(2) + 'px');
+  pill.style.setProperty('--pill-y', pillState.y.toFixed(2) + 'px');
+  pill.style.setProperty('--pill-w', pillState.w.toFixed(2) + 'px');
+  pill.style.setProperty('--pill-h', pillState.h.toFixed(2) + 'px');
+  pill.style.setProperty('--pill-sx', stretchX.toFixed(4));
+  pill.style.setProperty('--pill-sy', stretchY.toFixed(4));
+  pill.style.setProperty('--pill-glare-x', pillState.glareX.toFixed(1) + '%');
+  pill.style.setProperty('--pill-opacity', pillState.visible ? '1' : '0');
+  pill.setAttribute('data-pill-visible', pillState.visible ? 'true' : 'false');
+}
+
+function measureLinkTarget(navbar, link) {
+  var container = getLinkContainer(navbar);
+  if (!container || !link) return null;
+
+  var chip = ensureNavLinkChip(link);
+  var containerRect = container.getBoundingClientRect();
+  var chipRect = chip.getBoundingClientRect();
+  if (!chipRect.width || !chipRect.height) return null;
+
+  return {
+    x: chipRect.left - containerRect.left,
+    y: chipRect.top - containerRect.top,
+    w: chipRect.width,
+    h: chipRect.height
+  };
+}
+
+function tickPill(now) {
+  pillFrame = 0;
+  var navbar = getNavbar();
+  if (!navbar || !shouldUseNavbarGlass()) return;
+
+  var pill = ensureLiquidPill(navbar);
+  if (!pill) return;
+
+  if (isReducedMotion()) {
+    pillState.x = pillState.targetX;
+    pillState.y = pillState.targetY;
+    pillState.w = pillState.targetW;
+    pillState.h = pillState.targetH;
+    pillState.vx = 0;
+    pillState.vw = 0;
+    pillState.scale = pillState.visible ? 1 : 0.94;
+    pillState.vScale = 0;
+    pillState.glareX = pillState.targetGlareX;
+    writePillCss(pill);
+    return;
+  }
+
+  var dt = pillState.lastTime ? Math.min(0.032, Math.max(0.004, (now - pillState.lastTime) / 1000)) : 0.016;
+  pillState.lastTime = now;
+
+  var targetScale = pillState.visible ? 1 : 0.94;
+
+  var ax = (pillState.targetX - pillState.x) * 340 - pillState.vx * 28;
+  pillState.vx += ax * dt;
+  pillState.x += pillState.vx * dt;
+
+  pillState.y += (pillState.targetY - pillState.y) * Math.min(1, dt * 18);
+
+  var aw = (pillState.targetW - pillState.w) * 380 - pillState.vw * 30;
+  pillState.vw += aw * dt;
+  pillState.w += pillState.vw * dt;
+
+  pillState.h += (pillState.targetH - pillState.h) * Math.min(1, dt * 18);
+
+  var aScale = (targetScale - pillState.scale) * 320 - pillState.vScale * 26;
+  pillState.vScale += aScale * dt;
+  pillState.scale += pillState.vScale * dt;
+
+  pillState.glareX += (pillState.targetGlareX - pillState.glareX) * Math.min(1, dt * 12);
+
+  var settled =
+    Math.abs(pillState.targetX - pillState.x) <= 0.12 &&
+    Math.abs(pillState.targetW - pillState.w) <= 0.12 &&
+    Math.abs(pillState.vx) <= 1.2 &&
+    Math.abs(pillState.vw) <= 1.2 &&
+    Math.abs(targetScale - pillState.scale) <= 0.003 &&
+    Math.abs(pillState.targetGlareX - pillState.glareX) <= 0.25;
+
+  if (settled) {
+    pillState.x = pillState.targetX;
+    pillState.y = pillState.targetY;
+    pillState.w = pillState.targetW;
+    pillState.h = pillState.targetH;
+    pillState.vx = 0;
+    pillState.vw = 0;
+    pillState.scale = targetScale;
+    pillState.vScale = 0;
+    pillState.glareX = pillState.targetGlareX;
+    pillState.lastTime = 0;
+    writePillCss(pill);
+    return;
+  }
+
+  writePillCss(pill);
+  pillFrame = window.requestAnimationFrame(tickPill);
+}
+
+function schedulePillTick() {
+  if (isReducedMotion()) {
+    tickPill(performance.now());
+    return;
+  }
+  if (!pillFrame) {
+    pillState.lastTime = 0;
+    pillFrame = window.requestAnimationFrame(tickPill);
+  }
+}
+
+function getAnchorEntries(navbar) {
+  if (cachedAnchors) return cachedAnchors;
+  var links = toArray(navbar.querySelectorAll('.navbar-links > a'));
+  cachedAnchors = [];
+  links.forEach(function (link) {
+    var href = link.getAttribute('href') || '';
+    if (href.charAt(0) !== '#' || href.length < 2) return;
+    var target = document.getElementById(href.slice(1));
+    if (target) cachedAnchors.push({ link: link, target: target });
+  });
+  return cachedAnchors;
+}
+
+function computeSectionLink(navbar) {
+  if (!navbar || window.scrollY <= 48) return null;
+
+  var anchorLinks = getAnchorEntries(navbar);
+  if (!anchorLinks.length) return null;
+
+  var probeY = Math.max(138, window.innerHeight * 0.32);
+  var matched = null;
+
+  for (var i = 0; i < anchorLinks.length; i++) {
+    if (anchorLinks[i].target.getBoundingClientRect().top <= probeY) {
+      matched = anchorLinks[i].link;
+    }
+  }
+
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
+    matched = anchorLinks[anchorLinks.length - 1].link;
+  }
+
+  return matched;
+}
+
+function updateLiquidPillTarget(navbar, immediate) {
+  if (!navbar || !shouldUseNavbarGlass()) return;
+
+  var pill = ensureLiquidPill(navbar);
+  if (!pill) return;
+
+  var nextLink = pillState.hoveredLink || pillState.focusedLink || pillState.sectionLink || null;
+  setActiveLinkClass(navbar, nextLink);
+
+  if (!nextLink) {
+    if (pillState.visible) {
+      pillState.visible = false;
+      pillState.targetGlareX = 50;
+      schedulePillTick();
+    } else {
+      writePillCss(pill);
+    }
+    return;
+  }
+
+  var box = measureLinkTarget(navbar, nextLink);
+  if (!box) return;
+
+  var wasVisible = pillState.visible;
+  pillState.targetX = box.x;
+  pillState.targetY = box.y;
+  pillState.targetW = box.w;
+  pillState.targetH = box.h;
+  if (!pillState.hoveredLink) {
+    pillState.targetGlareX = 50;
+  }
+
+  if (!wasVisible || immediate) {
+    pillState.x = box.x;
+    pillState.y = box.y;
+    pillState.w = box.w;
+    pillState.h = box.h;
+    pillState.vx = 0;
+    pillState.vw = 0;
+    pillState.scale = immediate || isReducedMotion() ? 1 : 0.93;
+    pillState.vScale = 0;
+    pillState.visible = true;
+    if (immediate || isReducedMotion()) {
+      writePillCss(pill);
       return;
     }
-
-    rect = target.getBoundingClientRect();
-    navRect = navbar.getBoundingClientRect();
-    if (!navRect.width || !navRect.height) return;
-
-    materialState.x = clamp((rect.left + rect.width / 2 - navRect.left) / navRect.width * 100, 0, 100);
-    materialState.y = clamp((rect.top + rect.height / 2 - navRect.top) / navRect.height * 100, 0, 100);
-    materialState.activity = 0.72;
-    scheduleMaterialRender(navbar);
+  } else {
+    pillState.visible = true;
   }
 
-  function syncMaterialScroll(navbar) {
-    var isScrolled = !isMobileViewport() && window.scrollY > 18;
+  schedulePillTick();
+}
 
-    if (
-      materialState.scrolled === isScrolled &&
-      navbar.getAttribute('data-material-scrolled') !== null
-    ) {
-      return;
-    }
+function syncScrollSpy(navbar) {
+  if (!navbar || !shouldUseNavbarGlass()) return;
+  var nextSection = computeSectionLink(navbar);
+  if (pillState.sectionLink === nextSection) return;
+  pillState.sectionLink = nextSection;
+  if (!pillState.hoveredLink && !pillState.focusedLink) {
+    updateLiquidPillTarget(navbar, false);
+  }
+}
 
-    materialState.scrolled = isScrolled;
-    scheduleMaterialRender(navbar);
+function bindNavPillInteractions(navbar) {
+  if (!navbar || navbar.getAttribute('data-nav-glass-bound') === 'true') {
+    return;
   }
 
-  function syncMaterialMode(navbar) {
-    var motionEnabled = shouldUseMaterialMotion();
+  var container = getLinkContainer(navbar);
+  var links = toArray(navbar.querySelectorAll('.navbar-links > a'));
 
-    navbar.setAttribute('data-material-motion', motionEnabled ? 'true' : 'false');
+  links.forEach(function (link) {
+    link.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'touch') return;
+      if (!shouldUseNavbarGlass()) return;
+      pillState.hoveredLink = link;
+      updateLiquidPillTarget(navbar, false);
+    });
+
+    link.addEventListener('focus', function () {
+      if (!shouldUseNavbarGlass()) return;
+      pillState.focusedLink = link;
+      updateLiquidPillTarget(navbar, false);
+    });
+
+    link.addEventListener('blur', function () {
+      if (pillState.focusedLink === link) {
+        pillState.focusedLink = null;
+        updateLiquidPillTarget(navbar, false);
+      }
+    });
+  });
+
+  if (container) {
+    container.addEventListener('pointerleave', function () {
+      if (!pillState.hoveredLink) return;
+      pillState.hoveredLink = null;
+      updateLiquidPillTarget(navbar, false);
+    });
+  }
+
+  navbar.setAttribute('data-nav-glass-bound', 'true');
+}
+
+function bindMaterialController(navbar) {
+  if (!navbar || navbar.getAttribute('data-material-bound') === 'true') return;
+
+  navbar.addEventListener('pointerenter', function () {
+    materialRect = navbar.getBoundingClientRect();
+  });
+
+  navbar.addEventListener('pointermove', function (event) {
+    updateMaterialFromPointer(navbar, event);
+  });
+
+  navbar.addEventListener('pointerleave', function () {
     materialRect = null;
+    pillState.hoveredLink = null;
+    resetMaterialLight(navbar);
+    updateLiquidPillTarget(navbar, false);
+  });
 
-    if (!motionEnabled) {
+  navbar.addEventListener('pointercancel', function () {
+    materialRect = null;
+    pillState.hoveredLink = null;
+    resetMaterialLight(navbar);
+    updateLiquidPillTarget(navbar, false);
+  });
+
+  navbar.addEventListener('focusin', function (event) {
+    updateMaterialFromFocus(navbar, event.target);
+  });
+
+  navbar.addEventListener('focusout', function (event) {
+    if (!event.relatedTarget || !navbar.contains(event.relatedTarget)) {
       resetMaterialLight(navbar);
     }
+  });
 
-    syncMaterialScroll(navbar);
-  }
-
-  function bindMaterialController(navbar) {
-    if (!navbar || navbar.getAttribute('data-material-bound') === 'true') return;
-
-    navbar.addEventListener('pointerenter', function () {
-      materialRect = navbar.getBoundingClientRect();
-    });
-
-    navbar.addEventListener('pointermove', function (event) {
-      updateMaterialFromPointer(navbar, event);
-    });
-
-    navbar.addEventListener('pointerleave', function () {
-      materialRect = null;
-      resetMaterialLight(navbar);
-    });
-
-    navbar.addEventListener('pointercancel', function () {
-      materialRect = null;
-      resetMaterialLight(navbar);
-    });
-
-    navbar.addEventListener('focusin', function (event) {
-      updateMaterialFromFocus(navbar, event.target);
-    });
-
-    navbar.addEventListener('focusout', function (event) {
-      if (!event.relatedTarget || !navbar.contains(event.relatedTarget)) {
-        resetMaterialLight(navbar);
-      }
-    });
-
-    window.addEventListener('scroll', function () {
+  window.addEventListener('scroll', function () {
+    if (scrollFrame) return;
+    scrollFrame = window.requestAnimationFrame(function () {
+      scrollFrame = 0;
       syncMaterialScroll(navbar);
-    }, { passive: true });
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) resetMaterialLight(navbar);
+      syncScrollSpy(navbar);
     });
+  }, { passive: true });
 
-    window.addEventListener('blur', function () {
-      materialRect = null;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      pillState.hoveredLink = null;
       resetMaterialLight(navbar);
-    });
-
-    navbar.setAttribute('data-material-bound', 'true');
-    syncMaterialMode(navbar);
-  }
-
-  function ensureNavLinkChip(link) {
-    var chip = link.querySelector('.nav-link-chip');
-    if (chip) return chip;
-
-    chip = document.createElement('span');
-    chip.className = 'nav-link-chip';
-
-    while (link.firstChild) {
-      chip.appendChild(link.firstChild);
+      updateLiquidPillTarget(navbar, true);
     }
+  });
 
-    link.appendChild(chip);
-    return chip;
+  window.addEventListener('blur', function () {
+    materialRect = null;
+    pillState.hoveredLink = null;
+    resetMaterialLight(navbar);
+    updateLiquidPillTarget(navbar, false);
+  });
+
+  navbar.setAttribute('data-material-bound', 'true');
+  syncMaterialMode(navbar);
+}
+
+function applyResponsiveNavGlassConfig(navbar) {
+  navbar.setAttribute('data-radius', isMobileViewport() ? '0' : '30');
+  navbar.setAttribute('data-border', isMobileViewport() ? '0.1' : '0.16');
+  navbar.setAttribute('data-edge', isMobileViewport() ? '0.14' : '0.22');
+}
+
+function teardownNavbar() {
+  var navbar = getNavbar();
+  if (navbar) {
+    removeLiquidPill(navbar);
+  }
+  if (navbar && SiteGlass) {
+    SiteGlass.unmount(navbar);
+  }
+  if (navbar) {
+    navbar.removeAttribute('data-site-glass-ready');
+  }
+}
+
+function initSiteGlassNav() {
+  var navbar = getNavbar();
+  if (!navbar) return;
+
+  bindMaterialController(navbar);
+  syncMaterialMode(navbar);
+
+  if (!SiteGlass) return;
+
+  if (!shouldUseNavbarGlass()) {
+    teardownNavbar();
+    return;
   }
 
-  function prepareNavLinks() {
-    var navbar = getNavbar();
-    if (!navbar) return;
+  prepareNavLinks(navbar);
+  bindNavPillInteractions(navbar);
 
-    toArray(navbar.querySelectorAll('.navbar-links a')).forEach(ensureNavLinkChip);
-  }
-
-  function teardownNavbar() {
-    var navbar = getNavbar();
-    if (navbar && SiteGlass) {
-      SiteGlass.unmount(navbar);
-    }
-    if (navbar) {
-      navbar.removeAttribute('data-site-glass-ready');
-    }
-  }
-
-  function readGlassNumber(element, name, fallback) {
-    var value = parseFloat(element.getAttribute('data-' + name));
-    return isFinite(value) ? value : fallback;
-  }
-
-  function getElementMinSize(element, fallback) {
-    var rect = element && element.getBoundingClientRect ? element.getBoundingClientRect() : null;
-    var width = rect ? rect.width : 0;
-    var height = rect ? rect.height : 0;
-
-    if (width < 2 || height < 2) {
-      return fallback || 64;
-    }
-
-    return Math.max(1, Math.min(width, height));
-  }
-
-  function getNavLinkGlassProportion(navbar) {
-    var refRadius = readGlassNumber(navbar, 'radius', 30);
-
-    if (refRadius > 0) {
-      return Math.max(0.35, Math.min(1, NAV_LINK_RADIUS / refRadius));
-    }
-
-    var navThickness = getElementMinSize(navbar);
-    var pillHeight = NAV_LINK_RADIUS * 2 + 8;
-    return Math.max(0.35, Math.min(1, pillHeight / navThickness));
-  }
-
-  function applyProportionalNavLinkGlass(chip) {
-    var navbar = getNavbar();
-
-    setAttrs(chip, NAV_LINK_GLASS_ATTRS);
-    chip.removeAttribute('data-chromatic');
-
-    if (!navbar) return;
-
-    var proportion = getNavLinkGlassProportion(navbar);
-    var refEdge = readGlassNumber(navbar, 'edge', 0.18);
-    var refBorder = readGlassNumber(navbar, 'border', 0.11);
-    var refScale = readGlassNumber(navbar, 'scale', -115);
-    var refG = readGlassNumber(navbar, 'g-offset', 6);
-    var refB = readGlassNumber(navbar, 'b-offset', 12);
-    var refBlur = readGlassNumber(navbar, 'blur', 18);
-
-    chip.setAttribute('data-edge', String(Math.max(0.08, Math.min(0.28, refEdge * proportion)).toFixed(3)));
-    chip.setAttribute('data-border', String(Math.max(0.06, Math.min(0.2, refBorder * proportion)).toFixed(3)));
-    chip.setAttribute('data-scale', String(Math.round(refScale * proportion)));
-    chip.setAttribute('data-g-offset', String(Math.round(refG * proportion * 10) / 10));
-    chip.setAttribute('data-b-offset', String(Math.round(refB * proportion * 10) / 10));
-    chip.setAttribute('data-blur', String(Math.round(refBlur * proportion * 10) / 10));
-  }
-
-  function clearNavLinkGlassAttrs(chip) {
-    NAV_LINK_GLASS_ATTR_NAMES.forEach(function (name) {
-      chip.removeAttribute(name);
-    });
-    chip.removeAttribute('data-site-glass-mounted');
-    chip.removeAttribute('data-site-glass-id');
-  }
-
-  function mountNavLinkGlass(link) {
-    if (!link || !SiteGlass || !shouldUseNavbarGlass()) return;
-
-    var chip = ensureNavLinkChip(link);
-    if (chip.getAttribute('data-nav-glass-active') === 'true') return;
-
-    applyProportionalNavLinkGlass(chip);
-    if (!chip.getAttribute('data-site-glass-id')) {
-      chip.setAttribute('data-site-glass-id', 'site-nav-link-' + Math.random().toString(36).slice(2, 8));
-    }
-
-    SiteGlass.mount(chip);
-    window.requestAnimationFrame(function () {
-      if (SiteGlass && chip.isConnected) {
-        SiteGlass.render(chip);
-      }
-    });
-    addClass(chip, 'is-nav-glass-active');
-    addClass(link, 'is-nav-glass-active');
-    chip.setAttribute('data-nav-glass-active', 'true');
-  }
-
-  function unmountNavLinkGlass(link) {
-    var chip = link && link.querySelector('.nav-link-chip');
-    if (!chip || chip.getAttribute('data-nav-glass-active') !== 'true') return;
-
-    if (SiteGlass) {
-      SiteGlass.unmount(chip);
-    }
-
-    clearNavLinkGlassAttrs(chip);
-    removeClass(chip, 'is-nav-glass-active');
-    removeClass(link, 'is-nav-glass-active');
-    chip.removeAttribute('data-nav-glass-active');
-  }
-
-  function shouldUseNavbarGlass() {
-    return isGlassEnabled() && !isMobileViewport();
-  }
-
-  function clearActiveNavLinkGlass() {
-    toArray(document.querySelectorAll('.navbar-links a.is-nav-glass-active')).forEach(function (link) {
-      unmountNavLinkGlass(link);
-    });
-  }
-
-  function initNavLinkGlassFocus() {
-    var navbar = getNavbar();
-    if (!navbar || navbar.getAttribute('data-nav-glass-bound') === 'true') {
-      return;
-    }
-
-    if (!shouldUseNavbarGlass()) {
-      clearActiveNavLinkGlass();
-      return;
-    }
-
-    prepareNavLinks();
-
-    toArray(navbar.querySelectorAll('.navbar-links a')).forEach(function (link) {
-      link.addEventListener('focus', function () {
-        mountNavLinkGlass(link);
-      });
-
-      link.addEventListener('blur', function () {
-        unmountNavLinkGlass(link);
-      });
-    });
-
-    navbar.setAttribute('data-nav-glass-bound', 'true');
-  }
-
-  function applyResponsiveNavGlassConfig(navbar) {
-    navbar.setAttribute('data-radius', getNavbarRadius());
-    navbar.setAttribute('data-border', isMobileViewport() ? '0.08' : '0.11');
-    navbar.setAttribute('data-edge', getResponsiveEdge());
-  }
-
-  function syncActiveNavLinkGlass() {
-    toArray(document.querySelectorAll('.nav-link-chip[data-nav-glass-active="true"]')).forEach(function (chip) {
-      applyProportionalNavLinkGlass(chip);
-      if (SiteGlass) {
-        SiteGlass.render(chip);
-      }
-    });
-  }
-
-  function initSiteGlassNav() {
-    var navbar = getNavbar();
-
-    if (!navbar) return;
-
-    bindMaterialController(navbar);
-    syncMaterialMode(navbar);
-
-    if (!SiteGlass) return;
-
-    if (!shouldUseNavbarGlass()) {
-      teardownNavbar();
-      clearActiveNavLinkGlass();
-      return;
-    }
-
-    if (navbar.getAttribute('data-site-glass-ready') === 'true') return;
-
-    prepareNavLinks();
+  if (navbar.getAttribute('data-site-glass-ready') !== 'true') {
     applyResponsiveNavGlassConfig(navbar);
     SiteGlass.mount(navbar);
     navbar.setAttribute('data-site-glass-ready', 'true');
-    initNavLinkGlassFocus();
   }
 
-  function syncSiteGlassNav() {
-    var navbar = getNavbar();
+  ensureLiquidPill(navbar);
+  pillState.sectionLink = computeSectionLink(navbar);
+  updateLiquidPillTarget(navbar, true);
+}
 
-    if (!navbar) return;
+function syncSiteGlassNav() {
+  var navbar = getNavbar();
+  if (!navbar) return;
 
-    bindMaterialController(navbar);
-    syncMaterialMode(navbar);
+  bindMaterialController(navbar);
+  syncMaterialMode(navbar);
 
-    if (!shouldUseNavbarGlass()) {
-      teardownNavbar();
-      clearActiveNavLinkGlass();
-      return;
-    }
-
-    if (!SiteGlass) return;
-
-    if (navbar.getAttribute('data-site-glass-ready') === 'true') {
-      prepareNavLinks();
-      applyResponsiveNavGlassConfig(navbar);
-      SiteGlass.render(navbar);
-      if (shouldUseNavbarGlass()) {
-        syncActiveNavLinkGlass();
-        initNavLinkGlassFocus();
-      } else {
-        clearActiveNavLinkGlass();
-      }
-    } else {
-      initSiteGlassNav();
-    }
+  if (!shouldUseNavbarGlass()) {
+    teardownNavbar();
+    return;
   }
 
-  function bindMediaChange(query) {
-    var queryList;
-    if (!window.matchMedia) return;
+  if (!SiteGlass) return;
 
-    queryList = window.matchMedia(query);
-    if (queryList.addEventListener) {
-      queryList.addEventListener('change', syncSiteGlassNav);
-    } else if (queryList.addListener) {
-      queryList.addListener(syncSiteGlassNav);
-    }
+  if (navbar.getAttribute('data-site-glass-ready') === 'true') {
+    prepareNavLinks(navbar);
+    bindNavPillInteractions(navbar);
+    applyResponsiveNavGlassConfig(navbar);
+    SiteGlass.render(navbar);
+    ensureLiquidPill(navbar);
+    pillState.sectionLink = computeSectionLink(navbar);
+    updateLiquidPillTarget(navbar, true);
+  } else {
+    initSiteGlassNav();
   }
+}
 
-  window.addEventListener('resize', function () {
-    materialRect = null;
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(syncSiteGlassNav, 180);
-  });
+function bindMediaChange(query) {
+  var queryList;
+  if (!window.matchMedia) return;
 
-  bindMediaChange(REDUCED_TRANSPARENCY_QUERY);
-  bindMediaChange(REDUCED_MOTION_QUERY);
-  bindMediaChange(FINE_POINTER_QUERY);
-  bindMediaChange('(max-width: 900px)');
+  queryList = window.matchMedia(query);
+  if (queryList.addEventListener) {
+    queryList.addEventListener('change', syncSiteGlassNav);
+  } else if (queryList.addListener) {
+    queryList.addListener(syncSiteGlassNav);
+  }
+}
+
+window.addEventListener('resize', function () {
+  materialRect = null;
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(syncSiteGlassNav, 160);
+});
+
+bindMediaChange(REDUCED_TRANSPARENCY_QUERY);
+bindMediaChange(REDUCED_MOTION_QUERY);
+bindMediaChange(FINE_POINTER_QUERY);
+bindMediaChange('(max-width: 900px)');
 
 export { initSiteGlassNav };

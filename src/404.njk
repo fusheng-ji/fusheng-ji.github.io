@@ -17,6 +17,7 @@ eleventyExcludeFromCollections: true
   <meta property="og:description" content="The requested page was not found on Wenbo Ji's personal research portfolio.">
   <meta property="og:image" content="{{ site.url }}/assets/images/logo.svg">
   <link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/inter/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
   <title>404 - Wenbo Ji</title>
   <link rel="stylesheet" href="{{ 'page-404.css' | asset }}">
   <script type="module" src="{{ 'page-404.js' | asset }}"></script>
@@ -28,18 +29,21 @@ eleventyExcludeFromCollections: true
   <main>
     <div class="page-shell">
       <section class="not-found-layout" aria-label="404 page">
-        <div class="card-stage">
-          <div class="holo-card" id="holoCard">
-            <div class="card-face">
-              <div class="card-border" aria-hidden="true"></div>
-              <div class="corner-mark top" aria-hidden="true">404</div>
-              <div class="corner-mark bottom" aria-hidden="true">404</div>
-              <div class="card-diamond" aria-hidden="true"></div>
-              <span class="card-number" role="img" aria-label="404">404</span>
-              <div class="card-caption" aria-hidden="true"></div>
-            </div>
+        <h1 class="sr-only">Page not found</h1>
+        <figure class="postcard-3d">
+          <div class="postcard-stage">
+            <img data-texture="front" src="/assets/postcard/front.webp" width="1600" height="1135" alt="Front of a 404 postcard for Wenbo Ji, with iridescent liquid metal shapes and QR codes for X and LinkedIn" fetchpriority="high">
+            <img data-texture="back" src="/assets/postcard/back.webp" width="1600" height="1135" alt="Back of the postcard: About me, beside a robotic hand" hidden>
+            <img data-texture="front-relief" src="/assets/postcard/front-relief.webp" width="1200" height="2556" alt="" hidden>
+            <img data-texture="back-relief" src="/assets/postcard/back-relief.webp" width="1200" height="2556" alt="" hidden>
+            <canvas aria-hidden="true"></canvas>
           </div>
-        </div>
+          <div class="sr-only" id="postcard-text">
+            <p>Front: 404. Every path into the unknown deserves a way back home. This page drifted out of frame before it could be rendered. May your gradients stay stable, and in the vast latent space, may you never “drift”.</p>
+            <p>Back: About me. Building controllable video generation and world models, grounded in 3D/4D representation and video tracking.</p>
+          </div>
+          <span class="sr-only" role="status"></span>
+        </figure>
       </section>
     </div>
   </main>

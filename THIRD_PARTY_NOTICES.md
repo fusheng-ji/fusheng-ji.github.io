@@ -16,6 +16,13 @@ This site uses or derives from the following third-party projects:
 - [GitHub Octicons](https://github.com/primer/octicons) — MIT License. The
   `git-pull-request-16` and `git-merge-16` icons are inlined in the open-source
   contributions template. Copyright (c) 2026 GitHub Inc.
+- The 404 postcard adapts the WebGL card and artwork from
+  [RL-Align/rl-align-website#14](https://github.com/RL-Align/rl-align-website/pull/14).
+  The images in `public/assets/postcard/` keep the liquid metal shapes and
+  robotic hand of the RL-Align community postcard, with new lettering and QR
+  codes. The lettering is set in DM Sans, Montserrat, and Spline Sans Mono (SIL
+  Open Font License); the fonts are rasterized and not shipped. The artwork
+  stays outside this repository's MIT License.
 
 Logos, research figures, paper materials, videos, and other media remain under
 the terms of their original owners. See `NOTICE.md`.

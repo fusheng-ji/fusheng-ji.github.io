@@ -32,7 +32,22 @@ test("public pages are reachable", async ({ page }) => {
 
 async function readNavigation(page, path) {
   await page.goto(path, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts?.ready);
+  if ((page.viewportSize()?.width ?? 1440) >= 901) {
+    await expect(page.locator(".navbar")).toHaveAttribute(
+      "data-site-glass-ready",
+      "true",
+    );
+  }
+  await page.evaluate(async () => {
+    await document.fonts?.ready;
+    const img = document.querySelector(".navbar-brand img");
+    if (img && !img.complete) {
+      await new Promise((resolve) => {
+        img.addEventListener("load", resolve, { once: true });
+        img.addEventListener("error", resolve, { once: true });
+      });
+    }
+  });
 
   return page.locator(".navbar").evaluate((navbar) => {
     const readStyle = (element, properties) => {
@@ -1983,24 +1998,77 @@ test("gallery poster waits for the Blender tab", async ({ page }, testInfo) => {
     .toBe(true);
 });
 
-test("404 card animation idles after settling", async ({ page }, testInfo) => {
+test("404 postcard stops drawing after settling", async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name !== "desktop-1440",
     "Single runtime-performance sample",
   );
   await page.addInitScript(() => {
-    window.__cardWrites = 0;
-    const original = CSSStyleDeclaration.prototype.setProperty;
-    CSSStyleDeclaration.prototype.setProperty = function (name, ...args) {
-      if (name === "--mx") window.__cardWrites += 1;
-      return original.call(this, name, ...args);
-    };
+    window.__cardDraws = 0;
+    for (const name of ["WebGLRenderingContext", "WebGL2RenderingContext"]) {
+      const original = window[name].prototype.drawArrays;
+      window[name].prototype.drawArrays = function (...args) {
+        if (this.canvas.closest?.(".postcard-3d")) window.__cardDraws += 1;
+        return original.apply(this, args);
+      };
+    }
   });
   await page.goto("/404.html", { waitUntil: "networkidle" });
-  await page.waitForTimeout(300);
-  const settledWrites = await page.evaluate(() => window.__cardWrites);
-  await page.waitForTimeout(400);
-  expect(await page.evaluate(() => window.__cardWrites)).toBe(settledWrites);
+  const webgl = await page.evaluate(() =>
+    Boolean(document.createElement("canvas").getContext("webgl")),
+  );
+  test.skip(!webgl, "WebGL is unavailable in this browser");
+  await expect(page.locator(".postcard-3d")).toHaveClass(/has-3d/);
+  const drawsWhileWaiting = async () => {
+    const before = await page.evaluate(() => window.__cardDraws);
+    await page.waitForTimeout(400);
+    return (await page.evaluate(() => window.__cardDraws)) - before;
+  };
+  await expect.poll(drawsWhileWaiting, { timeout: 15000 }).toBe(0);
+  expect(await page.evaluate(() => window.__cardDraws)).toBeGreaterThan(0);
+});
+
+test("404 postcard flips by click and keyboard", async ({
+  page,
+}) => {
+  await page.goto("/404.html", { waitUntil: "networkidle" });
+  const card = page.locator(".postcard-3d");
+  const stage = page.locator(".postcard-stage");
+  await expect(card).toHaveAttribute("data-side", "front");
+  await expect(page.locator("main").locator("a, button")).toHaveCount(0);
+
+  await stage.click();
+  await expect(card).toHaveAttribute("data-side", "back");
+  await expect(card.getByRole("status")).toContainText("back");
+  await stage.press("Enter");
+  await expect(card).toHaveAttribute("data-side", "front");
+
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("404 postcard falls back to flippable images without WebGL", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "mobile-390",
+    "Single capability-fallback sample",
+  );
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/404.html", { waitUntil: "networkidle" });
+  const front = page.locator('[data-texture="front"]');
+  const back = page.locator('[data-texture="back"]');
+  await expect(page.locator(".postcard-3d")).not.toHaveClass(/has-3d/);
+  await expect(front).toBeVisible();
+  await page.locator(".postcard-stage").click();
+  await expect(back).toBeVisible();
+  await expect(front).toBeHidden();
 });
 
 test("Water Pool skips the heavy simulation without WebGL", async ({
@@ -2019,3 +2087,65 @@ test("Water Pool skips the heavy simulation without WebGL", async ({
   expect(requests.some((url) => /chunks\/main\./.test(url))).toBe(false);
   await expect(page.locator(".no-webgl-message")).toBeVisible();
 });
+
+test("desktop liquid glass navbar renders feathered refraction and sliding droplet pill", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    !testInfo.project.name.startsWith("desktop-"),
+    "Desktop liquid glass navigation behavior",
+  );
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  const navbar = page.locator(".navbar");
+  const pill = navbar.locator(".nav-liquid-pill");
+  const links = navbar.locator(".navbar-links > a");
+
+  await expect(navbar).toHaveAttribute("data-site-glass-ready", "true");
+  await expect(pill).toHaveCount(1);
+  await expect(pill).toHaveAttribute("data-pill-visible", "false");
+
+  const edgeMask = await navbar
+    .locator(".site-glass-edge")
+    .evaluate(
+      (el) => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage,
+    );
+  expect(edgeMask).toContain("data:image/svg+xml");
+
+  const centerDelta = async (index) =>
+    navbar.evaluate((nav, idx) => {
+      const pillBox = nav.querySelector(".nav-liquid-pill").getBoundingClientRect();
+      const chipBox = nav
+        .querySelectorAll(".navbar-links > a")
+        [idx].querySelector(".nav-link-chip")
+        .getBoundingClientRect();
+      return Math.abs(
+        pillBox.left + pillBox.width / 2 - (chipBox.left + chipBox.width / 2),
+      );
+    }, index);
+
+  await links.nth(1).hover();
+  await expect(pill).toHaveAttribute("data-pill-visible", "true");
+  await expect.poll(() => centerDelta(1)).toBeLessThanOrEqual(2);
+
+  await links.nth(3).hover();
+  await expect.poll(() => centerDelta(3)).toBeLessThanOrEqual(2);
+
+  await page.mouse.move(10, 500);
+  await expect(pill).toHaveAttribute("data-pill-visible", "false");
+
+  await links.nth(2).focus();
+  await expect(pill).toHaveAttribute("data-pill-visible", "true");
+  await expect.poll(() => centerDelta(2)).toBeLessThanOrEqual(2);
+
+  await links.nth(2).evaluate((el) => el.blur());
+  await page
+    .locator("#Publications")
+    .evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await expect(pill).toHaveAttribute("data-pill-visible", "true");
+  await expect.poll(() => centerDelta(1)).toBeLessThanOrEqual(2);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(pill).toHaveAttribute("data-pill-visible", "false");
+});
+

@@ -1,7 +1,7 @@
-/* Navbar layout — SiteGlass hybrid (backdrop + SVG edge chromatic). */
+/* Navbar layout — Optical Meniscus Liquid Glass */
 .navbar {
   --material-x: 28%;
-  --material-y: 22%;
+  --material-y: 18%;
   --material-activity: 0;
   position: sticky;
   top: 10px;
@@ -13,16 +13,25 @@
   box-sizing: border-box;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(112, 137, 169, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.66);
   border-radius: 30px;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(230, 237, 246, 0.2)),
-    rgba(241, 245, 249, 0.5);
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(241, 247, 253, 0.15) 52%,
+      rgba(218, 234, 252, 0.26) 100%
+    ),
+    rgba(248, 251, 255, 0.18);
   box-shadow:
-    0 18px 42px rgba(26, 42, 66, 0.11),
-    inset 0 1px 0 rgba(255, 255, 255, 0.58);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+    0 0 0 1px rgba(104, 134, 170, 0.15),
+    0 16px 38px -6px rgba(22, 40, 66, 0.11),
+    0 4px 12px -1px rgba(40, 78, 126, 0.06),
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.94),
+    inset 0 -1.5px 1px rgba(182, 216, 252, 0.48),
+    inset 0 -2.5px 3px rgba(96, 128, 168, 0.12);
+  -webkit-backdrop-filter: blur(14px) saturate(138%) brightness(1.03);
+  backdrop-filter: blur(14px) saturate(138%) brightness(1.03);
 }
 
 .navbar-container {
@@ -60,9 +69,9 @@
   justify-content: center;
   width: 42px;
   height: 42px;
-  border: 1px solid rgba(120, 140, 168, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.68);
   border-radius: 12px;
-  background: rgba(244, 246, 248, 0.72);
+  background: rgba(248, 251, 255, 0.64);
   color: #283647;
   cursor: pointer;
 }
@@ -127,7 +136,7 @@
   width: 148px;
   height: auto;
   filter:
-    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.72))
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.78))
     drop-shadow(0 5px 8px rgba(37, 81, 139, 0.08));
 }
 
@@ -147,43 +156,38 @@
   background:
     radial-gradient(
       46% 130% at var(--material-x) var(--material-y),
-      rgb(255 255 255 / calc(0.28 + var(--material-activity) * 0.52)) 0%,
-      rgb(205 231 255 / calc(0.14 + var(--material-activity) * 0.28)) 31%,
+      rgb(255 255 255 / calc(0.28 + var(--material-activity) * 0.5)) 0%,
+      rgb(205 231 255 / calc(0.14 + var(--material-activity) * 0.26)) 31%,
       transparent 69%
     ),
     linear-gradient(
       164deg,
       rgba(255, 255, 255, 0.58) 0%,
       rgba(167, 208, 250, 0.12) 31%,
-      rgba(38, 103, 191, 0.32) 67%,
+      rgba(38, 103, 191, 0.3) 67%,
       rgba(225, 239, 253, 0.36) 100%
     );
   mix-blend-mode: screen;
-  opacity: 0.76;
+  opacity: 0.74;
 }
 
 .navbar-brand::after {
   background: linear-gradient(
     106deg,
-    transparent 28%,
-    rgba(194, 224, 255, 0.08) 39%,
-    rgba(255, 255, 255, 0.88) 49%,
-    rgba(128, 182, 240, 0.24) 57%,
-    transparent 69%
+    transparent 24%,
+    rgba(194, 224, 255, 0.1) 38%,
+    rgba(255, 255, 255, 0.82) 48%,
+    rgba(128, 182, 240, 0.2) 58%,
+    transparent 72%
   );
-  background-position: -92% 0;
+  background-position: 36% 0;
   background-size: 220% 100%;
   mix-blend-mode: screen;
-  opacity: 0.58;
-}
-
-.navbar[data-material-motion="true"] .navbar-brand::after {
-  animation: navbar-metal-sweep 14s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  opacity: 0.34;
 }
 
 .navbar[data-material-active="true"] .navbar-brand::after {
-  animation-play-state: paused;
-  opacity: 0.28;
+  opacity: 0.22;
 }
 
 .navbar-links a {
@@ -216,7 +220,6 @@
   position: relative;
   isolation: isolate;
   transition:
-    color 180ms ease,
     background-color 180ms ease,
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -242,36 +245,29 @@
   outline-offset: 2px;
 }
 
-.navbar.site-glass[data-site-glass-ready="true"] {
-  border-color: rgba(112, 137, 169, 0.2);
-}
-
-@media (min-width: 901px) {
-  .navbar.site-glass[data-site-glass-ready="true"] {
-    overflow: hidden;
-    background: transparent;
-    box-shadow:
-      0 18px 42px rgba(26, 42, 66, 0.1),
-      0 2px 8px rgba(40, 74, 118, 0.05);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-.navbar.site-glass[data-site-glass-ready="true"] .navbar-brand,
-.navbar.site-glass[data-site-glass-ready="true"] .navbar-links,
-.navbar.site-glass[data-site-glass-ready="true"] .navbar-toggle {
-  position: relative;
-  z-index: 2;
-}
-
 @media (min-width: 901px) {
   .navbar-links {
     gap: 12px;
   }
 
-  .navbar.site-glass[data-site-glass-ready="true"] .navbar-links a.is-nav-glass-active .nav-link-chip {
-    transform: translateY(-1px);
+  .navbar:not([data-site-glass-ready="true"]) .navbar-links a:hover .nav-link-chip {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.44);
+    box-shadow:
+      0 4px 12px rgba(32, 66, 112, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  }
+
+  .navbar.site-glass[data-site-glass-ready="true"] {
+    overflow: hidden;
+    border-color: rgba(255, 255, 255, 0.62);
+    background: transparent;
+    box-shadow:
+      0 0 0 1px rgba(104, 134, 170, 0.15),
+      0 16px 38px -6px rgba(22, 40, 66, 0.11),
+      0 4px 12px -1px rgba(40, 78, 126, 0.06);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .navbar.site-glass[data-site-glass-ready="true"] .navbar-links .nav-link-chip {
@@ -282,10 +278,17 @@
     min-height: 0;
     max-height: 34px;
     padding: 0 13px;
-    border-radius: 16px;
+    border-radius: 17px;
     line-height: 1;
     vertical-align: middle;
   }
+}
+
+.navbar.site-glass[data-site-glass-ready="true"] .navbar-brand,
+.navbar.site-glass[data-site-glass-ready="true"] .navbar-links,
+.navbar.site-glass[data-site-glass-ready="true"] .navbar-toggle {
+  position: relative;
+  z-index: 2;
 }
 
 @media (max-width: 900px) {
@@ -315,19 +318,21 @@
     margin: 0;
     padding: env(safe-area-inset-top, 0) 0 0;
     border: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.42);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.68);
     border-radius: 0;
     overflow: visible;
     z-index: 1000;
     background:
-      radial-gradient(circle at 24% 0%, rgba(255, 255, 255, 0.48), transparent 44%),
-      linear-gradient(180deg, rgba(210, 221, 234, 0.48), rgba(183, 197, 214, 0.31)),
-      rgba(178, 192, 209, 0.24);
+      radial-gradient(64% 140% at 22% 0%, rgba(255, 255, 255, 0.72), transparent 60%),
+      linear-gradient(180deg, rgba(250, 252, 255, 0.66) 0%, rgba(235, 242, 250, 0.46) 100%),
+      rgba(242, 247, 252, 0.34);
     box-shadow:
-      0 10px 28px rgba(24, 42, 67, 0.11),
-      inset 0 -1px 0 rgba(83, 112, 149, 0.08);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    backdrop-filter: blur(20px) saturate(150%);
+      0 1px 0 rgba(92, 118, 152, 0.12),
+      0 10px 28px -4px rgba(24, 42, 68, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 0 -1px 1px rgba(102, 132, 170, 0.1);
+    -webkit-backdrop-filter: blur(20px) saturate(155%) brightness(1.02);
+    backdrop-filter: blur(20px) saturate(155%) brightness(1.02);
   }
 
   .navbar-container {
@@ -377,13 +382,17 @@
     height: 40px;
     position: relative;
     z-index: 1003;
-    border: 1px solid rgba(120, 140, 168, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.76);
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.52);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(235, 243, 252, 0.46)),
+      rgba(248, 251, 255, 0.42);
     color: #283647;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.72),
-      0 8px 18px rgba(8, 12, 20, 0.08);
+      0 0 0 0.5px rgba(96, 124, 160, 0.16),
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 1px rgba(102, 132, 170, 0.12),
+      0 6px 16px rgba(20, 38, 64, 0.08);
   }
 
   .navbar-links {
@@ -399,14 +408,17 @@
     gap: 8px;
     margin: 0;
     padding: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.74);
     border-radius: 22px;
     background:
-      radial-gradient(circle at 16% 0%, rgba(255, 255, 255, 0.8), transparent 46%),
-      linear-gradient(180deg, rgba(249, 251, 253, 0.92), rgba(235, 241, 247, 0.88));
-    box-shadow: 0 22px 46px rgba(35, 37, 40, 0.16);
-    -webkit-backdrop-filter: blur(20px) saturate(145%);
-    backdrop-filter: blur(20px) saturate(145%);
+      radial-gradient(60% 100% at 18% 0%, rgba(255, 255, 255, 0.86), transparent 54%),
+      linear-gradient(180deg, rgba(251, 253, 255, 0.88), rgba(236, 243, 251, 0.82));
+    box-shadow:
+      0 0 0 0.5px rgba(96, 124, 160, 0.18),
+      0 22px 46px rgba(22, 38, 62, 0.15),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(22px) saturate(155%) brightness(1.02);
+    backdrop-filter: blur(22px) saturate(155%) brightness(1.02);
     max-height: calc(100dvh - var(--mobile-nav-offset) - 16px);
     overflow-y: auto;
     opacity: 0;
@@ -436,11 +448,14 @@
     width: 100%;
     min-height: 44px;
     padding: 10px 12px;
-    border: 1px solid rgba(151, 171, 195, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     border-radius: 14px;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.64), rgba(235, 241, 247, 0.54)),
-      rgba(246, 249, 252, 0.72);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(236, 243, 251, 0.52)),
+      rgba(246, 249, 253, 0.64);
+    box-shadow:
+      0 0 0 0.5px rgba(108, 136, 170, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
     font-size: var(--type-nav-size-mobile);
     font-weight: var(--type-nav-weight);
     line-height: var(--type-nav-leading);
@@ -454,19 +469,22 @@
 
   .navbar-links a:focus-visible .nav-link-chip {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(220, 235, 249, 0.68)),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(224, 238, 252, 0.72)),
       #eef4fb;
-    border-color: rgba(102, 147, 196, 0.38);
+    border-color: rgba(102, 147, 196, 0.42);
   }
-
 }
 
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
+  .navbar {
+    background: rgba(244, 247, 251, 0.94);
+  }
+
   @media (max-width: 900px) {
     .navbar {
-      background: rgba(196, 204, 214, 0.78);
+      background: rgba(238, 243, 249, 0.94);
     }
 
     .navbar-links {
@@ -516,7 +534,7 @@
 
 @media (max-width: 900px) and (prefers-reduced-transparency: reduce) {
   .navbar {
-    background: rgba(226, 233, 241, 0.98);
+    background: rgba(234, 240, 246, 0.98);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -525,17 +543,5 @@
     background: #f8fafc;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-}
-
-@keyframes navbar-metal-sweep {
-  0%,
-  18% {
-    background-position: -92% 0;
-  }
-
-  56%,
-  100% {
-    background-position: 168% 0;
   }
 }
