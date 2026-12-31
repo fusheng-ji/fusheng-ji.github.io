@@ -11,7 +11,7 @@ export default [
       src: "/assets/site-media/h3-zero-mismatch-cover.svg",
       width: 1200,
       height: 630,
-      alt: "RL-Kernel cover for bitwise consistency across parallel configurations",
+      alt: "Cover: Zero train-rollout mismatch on MiniMax H3, RL-Kernel × verl-omni",
     },
     summary: "RL-Kernel uses the same sharded MiniMax H3 model for training and rollout in verl-omni. The two paths agreed bit for bit through 100 LoRA FlowGRPO steps on both H100 and B200 GPUs.",
     results: [
