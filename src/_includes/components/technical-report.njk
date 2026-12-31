@@ -7,21 +7,21 @@
   </div>
   <div class="entry-content-cell">
     <h3 class="entry-title type-entry-title" id="{{ report.id }}-title">{{ report.title }}</h3>
-    <p class="publication-meta-row entry-meta type-meta">{{ report.outlet }} · <time datetime="{{ report.published }}">{{ report.date }}</time> · {{ report.byline }}</p>
+    <p class="publication-meta-row entry-meta type-meta"><time datetime="{{ report.published }}">{{ report.date }}</time> · {{ report.byline }}</p>
     <p class="entry-summary type-body type-body--entry-description">{{ report.summary }}</p>
-    <div class="entry-links entry-links--text">
-      <a class="resource-text-link type-resource-control" href="{{ report.url }}">Read on {{ report.outlet }}</a>
+    <div class="publication-actions">
+      <details class="publication-tldr">
+        <summary class="publication-tldr-toggle type-resource-control" aria-label="TL;DR — {{ report.title }}">TL;DR</summary>
+        <div class="report-detail-content">
+          <h4 class="type-group-label">Technical results</h4>
+          {% for result in report.results %}
+            <p class="entry-summary type-body type-body--entry-description">{{ result }}</p>
+          {% endfor %}
+          <h4 class="type-group-label">My contribution</h4>
+          <p class="entry-summary type-body type-body--entry-description">{{ report.contribution.text }} <a class="inherit-link" href="{{ report.contribution.creditUrl }}">Project credits</a></p>
+        </div>
+      </details>
+      <div class="publication-resources">{{ ui.resourceLinks([{ type: "blog", url: report.url, label: report.outlet }], site, report.title + " resources", "text") }}</div>
     </div>
-    <details class="report-details">
-      <summary class="type-resource-control">Technical results and my contribution</summary>
-      <div class="report-detail-content">
-        <h4 class="type-group-label">Technical results</h4>
-        {% for result in report.results %}
-          <p class="entry-summary type-body type-body--entry-description">{{ result }}</p>
-        {% endfor %}
-        <h4 class="type-group-label">My contribution</h4>
-        <p class="entry-summary type-body type-body--entry-description">{{ report.contribution.text }} <a class="inherit-link" href="{{ report.contribution.creditUrl }}">Project credits</a></p>
-      </div>
-    </details>
   </div>
 </article>

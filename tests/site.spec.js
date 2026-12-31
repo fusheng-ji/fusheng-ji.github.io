@@ -282,13 +282,18 @@ test("News opens the MiniMax H3 report with keyboard-accessible details", async 
   await newsLink.click();
   await expect(page).toHaveURL(/#minimax-h3-zero-mismatch-report$/);
   await expect(report).toBeInViewport();
-  await expect(report.getByRole("link", { name: "Read on verl Blog" })).toHaveAttribute(
+  const blog = report.getByRole("link", { name: "verl Blog", exact: true });
+  await expect(blog).toHaveText("Blog");
+  await expect(blog).toHaveAttribute(
     "href",
     "https://verl-project.github.io/posts/2026-12-25-rl-kernel-zero-mismatch-minimax-h3/",
   );
   await expect.poll(() => report.getByRole("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
 
-  const details = report.getByText("Technical results and my contribution", { exact: true });
+  const details = report.locator("summary");
+  await expect(details).toHaveText("TL;DR");
+  await expect(details).toHaveAccessibleName(/^TL;DR — /);
+  expect((await details.boundingBox()).y).toBeCloseTo((await blog.boundingBox()).y, 1);
   const contribution = report.getByRole("heading", { name: "My contribution" });
   await expect(contribution).toBeHidden();
   await details.focus();
@@ -891,7 +896,7 @@ test("publication TLDR layout wraps safely at seven widths without JavaScript", 
 
 test("publication TLDRs start collapsed and keep complete content", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator(".publication-tldr")).toHaveCount(publications.length);
+  await expect(page.locator("#publications-mount .publication-tldr")).toHaveCount(publications.length);
   await expect(page.locator(".publication-tldr[open]")).toHaveCount(0);
   for (const publication of publications) {
     const article = page.locator(`#${publication.id}`);

@@ -76,6 +76,7 @@ export default {
     paper: { textLabel: "Paper", colorGroup: "paper", label: "Paper", icon: "/assets/misc/paper_logo.svg" },
     poster: { textLabel: "Poster", colorGroup: "poster", label: "Poster", icon: "/assets/misc/poster-logo.svg" },
     project: { textLabel: "Website", colorGroup: "website", label: "Project website", icon: "/assets/misc/website_logo.png" },
+    blog: { textLabel: "Blog", colorGroup: "website", label: "Blog", icon: "/assets/misc/website_logo.png" },
     code: { textLabel: "Code", colorGroup: "code", label: "GitHub", icon: "/assets/misc/github-logo.png" },
     video: { textLabel: "Video", colorGroup: "video", label: "Video", icon: "/assets/misc/yotube_logo.png" },
     ieee: { textLabel: "Paper", colorGroup: "paper", label: "IEEE", icon: "/assets/misc/ieee-logo.svg", className: "ieee-inline-logo" },

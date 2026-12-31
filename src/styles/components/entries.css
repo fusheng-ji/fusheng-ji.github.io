@@ -257,29 +257,6 @@ body {
   margin-block-end: 0;
 }
 
-.technical-report-entry .entry-links {
-  margin-top: var(--space-entry-meta);
-}
-
-.report-details > summary {
-  box-sizing: border-box;
-  width: fit-content;
-  min-height: var(--resource-control-height);
-  padding-block: 4px;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-
-.report-details > summary:is(:hover, :focus-visible) {
-  color: var(--color-heading);
-  text-decoration: underline;
-}
-
-.report-details > summary:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
 .report-detail-content {
   max-width: 720px;
   padding-top: var(--space-entry-meta);
@@ -504,8 +481,7 @@ body {
 
 @media (max-width: 900px) {
   .entry-links--text,
-  .publication-actions,
-  .report-details {
+  .publication-actions {
     --resource-control-height: var(--resource-control-height-mobile);
   }
 }
