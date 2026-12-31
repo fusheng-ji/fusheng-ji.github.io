@@ -80,7 +80,6 @@
     </g>
   </svg>
   <text class="ink" x="117" y="94" font-size="35" font-weight="700">RL-Kernel <tspan class="muted" font-weight="400">×</tspan> verl-omni</text>
-  <text class="muted" x="1134" y="93" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="26">100 STEPS · H100 / B200</text>
 
   <text class="ink" x="62" y="258" font-size="108" font-weight="700" letter-spacing="-5">MiniMax H3</text>
   <text class="ink" x="66" y="329" font-size="56" font-weight="600" letter-spacing="-1.8">Zero train–rollout mismatch</text>
