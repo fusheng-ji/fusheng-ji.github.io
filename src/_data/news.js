@@ -1,7 +1,7 @@
 export default [
   {
     date: "12/2026",
-    body: 'We published our <a href="#minimax-h3-zero-mismatch-report" class="inherit-link">MiniMax H3 technical report</a> on the verl Blog.',
+    body: 'We collaborated with the verl-omni team to achieve <a href="#minimax-h3-zero-mismatch-report" class="inherit-link">bitwise training–rollout consistency on MiniMax H3</a>.',
   },
   {
     date: "12/2026",
