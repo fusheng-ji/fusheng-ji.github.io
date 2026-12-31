@@ -1964,6 +1964,44 @@ test("homepage defers non-critical modules and third-party fonts", async ({
   }
 });
 
+test("pages download only the Latin font subsets until another character appears", async ({ page }) => {
+  const fonts = new Set();
+  page.on("request", (request) => {
+    if (request.url().endsWith(".woff2")) fonts.add(request.url().split("/").pop());
+  });
+
+  for (const path of ["/", "/404.html"]) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      document.querySelectorAll("details").forEach((details) => { details.open = true; });
+    });
+    await page.evaluate(() => document.fonts.ready);
+    expect(fonts).toContain("inter-latin-normal.woff2");
+    expect([...fonts].filter((name) => !name.startsWith("inter-latin-"))).toEqual([]);
+  }
+
+  const fullFont = page.waitForRequest("**/inter-normal.woff2");
+  await page.evaluate(() => {
+    document.querySelector("h1").append("\u0416");
+  });
+  await fullFont;
+});
+
+test("homepage loads without visible layout shifts", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.layoutShift = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) window.layoutShift += entry.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
+  expect(await page.evaluate(() => window.layoutShift)).toBeLessThan(0.01);
+});
+
 test("blog data loads only when the section approaches", async ({ page }) => {
   let requests = 0;
   await page.route("https://fusheng-ji.github.io/blog/posts.json", (route) => {

@@ -17,9 +17,11 @@ eleventyExcludeFromCollections: true
   <meta property="og:description" content="The requested page was not found on Wenbo Ji's personal research portfolio.">
   <meta property="og:image" content="{{ site.url }}/assets/images/logo.svg">
   <link rel="icon" href="/assets/images/logo.svg" type="image/svg+xml">
-  <link rel="preload" href="/assets/fonts/inter/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter/inter-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
   <title>404 - Wenbo Ji</title>
   <link rel="stylesheet" href="{{ 'page-404.css' | asset }}">
+  {% set entryScript = "page-404.js" %}
+  {% include "components/module-preloads.njk" %}
   <script type="module" src="{{ 'page-404.js' | asset }}"></script>
 </head>
 <body data-desktop-stylesheet="{{ 'desktop.css' | asset }}">

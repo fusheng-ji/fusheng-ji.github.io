@@ -46,7 +46,7 @@ export default [
     year: 2025,
     area: "representation",
     media: {
-      src: "/assets/site-media/csg-fusion-teaser_640.jpg",
+      src: "/assets/site-media/csg-fusion-teaser_640.webp",
       width: 640,
       height: 361,
       alt: "CSG-Fusion teaser image",
@@ -102,7 +102,7 @@ export default [
     media: {
       src: "/assets/site-media/litetracker-teaser_1280.webp",
       srcset:
-        "/assets/site-media/litetracker-teaser_640.webp 640w, /assets/site-media/litetracker-teaser_1280.webp 1280w",
+        "/assets/site-media/litetracker-teaser_640.webp 640w, /assets/site-media/litetracker-teaser_838.webp 838w, /assets/site-media/litetracker-teaser_1280.webp 1280w",
       width: 1280,
       height: 724,
       alt: "LiteTracker teaser image",
@@ -153,7 +153,9 @@ export default [
     year: 2025,
     area: "perception",
     media: {
-      src: "/papers/Re0_ICRA2025/segmentation_result.svg",
+      src: "/papers/Re0_ICRA2025/segmentation_result_780.webp",
+      srcset:
+        "/papers/Re0_ICRA2025/segmentation_result_528.webp 528w, /papers/Re0_ICRA2025/segmentation_result_780.webp 780w",
       width: 640,
       height: 360,
       alt: "RE0 teaser image",

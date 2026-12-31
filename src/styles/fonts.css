@@ -1,10 +1,52 @@
-/* Inter, SIL Open Font License 1.1. Full character set and variable axes retained. */
+/* Inter, SIL Open Font License 1.1.
+ * Pages load only the Latin subsets. The full files follow for any other character
+ * Inter covers. scripts/build-font-subsets.py builds the subsets and prints these ranges.
+ */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter/inter-latin-normal.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+03C0, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2196-2197, U+2212,
+    U+2215;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter/inter-latin-italic.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+03C0, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2196-2197, U+2212,
+    U+2215;
+}
+
 @font-face {
   font-family: "Inter";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url("/assets/fonts/inter/inter-normal.woff2") format("woff2");
+  unicode-range:
+    U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB,
+    U+02DD-03BF, U+03C1-052F, U+0E3F, U+1D00-1FFE, U+2070-20AB, U+20AD-2121,
+    U+2126-2189, U+2194-2195, U+2198-2199, U+21A9-21AA, U+21B0-21B1,
+    U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF,
+    U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211,
+    U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265,
+    U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387,
+    U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA,
+    U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1,
+    U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606,
+    U+263C, U+2661, U+2665, U+26A0, U+2713, U+2717, U+2756, U+2764,
+    U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13,
+    U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E,
+    U+E000-E2DC, U+EE01-EEE1, U+F6C3, U+FEFF, U+1F12F-1F16B, U+1F850-1F852;
 }
 
 @font-face {
@@ -13,4 +55,19 @@
   font-weight: 100 900;
   font-display: swap;
   src: url("/assets/fonts/inter/inter-italic.woff2") format("woff2");
+  unicode-range:
+    U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB,
+    U+02DD-03BF, U+03C1-052F, U+0E3F, U+1D00-1FFE, U+2070-20AB, U+20AD-2121,
+    U+2126-2189, U+2194-2195, U+2198-2199, U+21A9-21AA, U+21B0-21B1,
+    U+21B3-21B5, U+21BA-21BB, U+21D0, U+21D2, U+21D4, U+21DE-21DF,
+    U+21E4-21E5, U+21E7, U+21EA, U+2202, U+2205-2206, U+220F, U+2211,
+    U+221A, U+221E, U+222B, U+2236, U+2248, U+2260, U+2264-2265,
+    U+2295-2298, U+2303-2305, U+2318, U+2325-2327, U+232B, U+2380, U+2387,
+    U+238B, U+23CE-23CF, U+2423, U+2460-2468, U+24B6-24CF, U+24EA,
+    U+25A0-25A2, U+25AA, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1,
+    U+25C4-25C7, U+25CA-25CB, U+25CF, U+25E6, U+25EF, U+2600, U+2605-2606,
+    U+263C, U+2661, U+2665, U+26A0, U+2713, U+2717, U+2756, U+2764,
+    U+2780-2788, U+27EF, U+27F5-27FA, U+2913, U+2A38, U+2B06, U+2B12-2B13,
+    U+2B1C, U+2B24, U+2C7C, U+2C7F, U+2DFF, U+2E18, U+A69F, U+A7FF, U+A92E,
+    U+E000-E2DC, U+EE01-EEE1, U+F6C3, U+FEFF, U+1F12F-1F16B, U+1F850-1F852;
 }

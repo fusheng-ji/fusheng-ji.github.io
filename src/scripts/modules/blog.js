@@ -1,4 +1,4 @@
-import { getElement, toArray, toggleClass } from "./core.js";
+import { toArray, toggleClass } from "./core.js";
 
   function formatDate(dateString) {
     var date = new Date(dateString);
@@ -289,7 +289,7 @@ import { getElement, toArray, toggleClass } from "./core.js";
   }
 
   function loadBlogCards() {
-    var list = getElement('blog-list');
+    var list = document.getElementById('blog-list');
     if (!list) return;
 
     list.setAttribute('aria-busy', 'true');

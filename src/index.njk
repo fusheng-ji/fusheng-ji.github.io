@@ -2,7 +2,6 @@
 layout: base.njk
 permalink: /index.html
 title: Wenbo Ji (嵇文博) · Video Generation & ML Systems
-hasContributions: true
 ---
 {% import "components/ui.njk" as ui with context %}
 
@@ -21,6 +20,8 @@ hasContributions: true
       <summary class="hero-bio-more-toggle type-control">Background</summary>
       {% for paragraph in hero.more %}<p class="type-body {{ 'hero-background' if loop.last }}">{{ paragraph | safe }}</p>{% endfor %}
     </details>
+    {# Collapse before the first paint; core.js keeps it in sync when the width changes. #}
+    <script>if (matchMedia("(max-width: 768px)").matches) document.currentScript.previousElementSibling.open = false;</script>
   </div>
   <div class="hero-media-cell">
     <div class="hero-media-layout">
@@ -56,6 +57,7 @@ hasContributions: true
             {% endfor %}
           </div>
         </details>
+        <script>if (matchMedia("(max-width: 900px)").matches) document.currentScript.previousElementSibling.open = false;</script>
       </div>
     </div>
   </div>

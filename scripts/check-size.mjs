@@ -81,6 +81,24 @@ if (criticalJsBytes > 12 * 1024) {
   throw new Error(`Homepage critical JS is ${(criticalJsBytes / 1024).toFixed(1)} KiB; expected <= 12 KiB.`);
 }
 
+const homepage = readFileSync(resolve(root, "_site/index.html"), "utf8");
+const fontBytes = [...homepage.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)]
+  .reduce((total, [, href]) => total + statSync(resolve(publicRoot, href.slice(1))).size, 0);
+if (fontBytes > 72 * 1024) {
+  throw new Error(`Homepage preloaded fonts are ${(fontBytes / 1024).toFixed(1)} KiB; expected <= 72 KiB.`);
+}
+
+// The gallery loads its larger images only when a visitor reaches it.
+const homepageImages = new Set(
+  homepage.match(/\/(?:assets\/(?:site-media|institution_logo|misc)|papers)\/[^"\s]+\.(?:webp|png|jpe?g|svg)/g),
+);
+for (const image of homepageImages) {
+  const size = statSync(resolve(publicRoot, image.slice(1))).size;
+  if (size > 200 * 1024) {
+    throw new Error(`${image} is ${(size / 1024).toFixed(1)} KiB; expected <= 200 KiB on the homepage.`);
+  }
+}
+
 for (const icon of ["github-logo.png", "website_logo.png", "yotube_logo.png"]) {
   const iconPath = resolve(publicRoot, "assets/misc", icon);
   if (statSync(iconPath).size > 10 * 1024) {
@@ -89,5 +107,5 @@ for (const icon of ["github-logo.png", "website_logo.png", "yotube_logo.png"]) {
 }
 
 console.log(
-  `Checkout ${(checkoutBytes / oneMiB).toFixed(2)} MiB; critical CSS ${(siteCssBytes / 1024).toFixed(1)} KiB; critical JS ${(criticalJsBytes / 1024).toFixed(1)} KiB.`,
+  `Checkout ${(checkoutBytes / oneMiB).toFixed(2)} MiB; critical CSS ${(siteCssBytes / 1024).toFixed(1)} KiB; critical JS ${(criticalJsBytes / 1024).toFixed(1)} KiB; preloaded fonts ${(fontBytes / 1024).toFixed(1)} KiB.`,
 );

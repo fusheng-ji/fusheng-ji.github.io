@@ -1,7 +1,7 @@
 const tumVisualComputingLogo = {
-  src: "/assets/institution_logo/tum-visual-computing-trimmed.png",
-  width: 1625,
-  height: 352,
+  src: "/assets/institution_logo/tum-visual-computing-trimmed.webp",
+  width: 554,
+  height: 120,
   alt: "TUM Visual Computing Lab logo",
 };
 
@@ -130,15 +130,15 @@ export default [
     area: "perception",
     logos: [
       {
-        src: "/assets/institution_logo/imfusion.png",
-        width: 1340,
-        height: 183,
+        src: "/assets/institution_logo/imfusion.webp",
+        width: 586,
+        height: 80,
         alt: "ImFusion logo",
       },
       {
-        src: "/assets/institution_logo/tum_camp.png",
-        width: 774,
-        height: 435,
+        src: "/assets/institution_logo/tum_camp.webp",
+        width: 548,
+        height: 308,
         alt: "TUM CAMP logo",
       },
     ],
@@ -185,9 +185,9 @@ export default [
     area: "representation",
     logos: [
       {
-        src: "/assets/institution_logo/oxford.png",
-        width: 1180,
-        height: 339,
+        src: "/assets/institution_logo/oxford.webp",
+        width: 543,
+        height: 156,
         alt: "University of Oxford logo",
       },
       {
@@ -232,9 +232,9 @@ export default [
     area: "representation",
     logos: [
       {
-        src: "/assets/institution_logo/zju.png",
-        width: 1096,
-        height: 316,
+        src: "/assets/institution_logo/zju.webp",
+        width: 548,
+        height: 158,
         alt: "Zhejiang University logo",
       },
     ],
