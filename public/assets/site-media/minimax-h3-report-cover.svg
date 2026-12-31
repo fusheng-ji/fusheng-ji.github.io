@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="h3-cover-title h3-cover-desc">
+  <title id="h3-cover-title">MiniMax H3: Zero train–rollout mismatch</title>
+  <desc id="h3-cover-desc">The RL-Kernel and verl-omni report found zero mismatches across 100 training steps on each of H100 and B200. Matching rows illustrate bitwise agreement.</desc>
+  <metadata>Original cover composition for Wenbo Ji’s site. RL-Kernel logo retained from h3-zero-mismatch-cover.svg. Result source: https://verl-project.github.io/posts/2026-12-25-rl-kernel-zero-mismatch-minimax-h3/</metadata>
+  <style>
+    svg {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .paper { fill: #FAFAF7; }
+    .ink { fill: #242424; }
+    .muted { fill: #5F6368; }
+    .rule { stroke: #D8DAD5; }
+    .bit-off { fill: none; stroke: #A0A39D; }
+    .bit-on, .result { fill: #F97316; }
+    .logo { stroke: #B74D0A; }
+    .result-ink { fill: #242424; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #111116; }
+      .ink { fill: #F4F2EF; }
+      .muted { fill: #B6B5BA; }
+      .rule { stroke: #37373E; }
+      .bit-off { stroke: #64646D; }
+      .bit-on, .result { fill: #FF9B64; }
+      .logo { stroke: #FF9B64; }
+    }
+  </style>
+  <defs>
+    <rect id="h3-cover-bit" x="0" y="0" width="30" height="30" rx="3" stroke-width="2"/>
+    <g id="h3-cover-match-row">
+      <!-- An illustrative pattern, identical for training and rollout. -->
+      <use href="#h3-cover-bit" x="0" class="bit-on"/>
+      <use href="#h3-cover-bit" x="44" class="bit-off"/>
+      <use href="#h3-cover-bit" x="88" class="bit-on"/>
+      <use href="#h3-cover-bit" x="132" class="bit-on"/>
+      <use href="#h3-cover-bit" x="176" class="bit-off"/>
+      <use href="#h3-cover-bit" x="220" class="bit-off"/>
+      <use href="#h3-cover-bit" x="264" class="bit-on"/>
+      <use href="#h3-cover-bit" x="308" class="bit-off"/>
+      <use href="#h3-cover-bit" x="352" class="bit-on"/>
+      <use href="#h3-cover-bit" x="396" class="bit-on"/>
+      <use href="#h3-cover-bit" x="440" class="bit-off"/>
+      <use href="#h3-cover-bit" x="484" class="bit-on"/>
+      <use href="#h3-cover-bit" x="528" class="bit-off"/>
+      <use href="#h3-cover-bit" x="572" class="bit-on"/>
+    </g>
+    <g id="h3-cover-diff-row" class="bit-off">
+      <use href="#h3-cover-bit" x="0"/>
+      <use href="#h3-cover-bit" x="44"/>
+      <use href="#h3-cover-bit" x="88"/>
+      <use href="#h3-cover-bit" x="132"/>
+      <use href="#h3-cover-bit" x="176"/>
+      <use href="#h3-cover-bit" x="220"/>
+      <use href="#h3-cover-bit" x="264"/>
+      <use href="#h3-cover-bit" x="308"/>
+      <use href="#h3-cover-bit" x="352"/>
+      <use href="#h3-cover-bit" x="396"/>
+      <use href="#h3-cover-bit" x="440"/>
+      <use href="#h3-cover-bit" x="484"/>
+      <use href="#h3-cover-bit" x="528"/>
+      <use href="#h3-cover-bit" x="572"/>
+    </g>
+  </defs>
+
+  <rect class="paper" width="1200" height="630"/>
+  <path class="rule" d="M66 131H1134M66 365H1134" stroke-width="2"/>
+  <svg x="66" y="59" width="36" height="46" viewBox="972 53 121 152">
+    <g class="logo" fill="none" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M999.3,91.7 C988,103 977,120 975.5,140 C974,163 986,188 1009,198 C1017,201.5 1025,203 1033.3,203.3"/>
+      <path d="M999.3,91.7 C998,99 998.5,106 1001,113"/>
+      <path d="M1023.3,55.5 C1022.5,67 1018,82 1010.5,95 C1003,108 999.5,121 1001.5,130 C1003,135 1005.5,138.5 1008.3,141"/>
+      <path d="M1023.3,55.5 C1031,61 1040,72 1043.8,85 C1047,98 1044,112 1034,126 C1027,136 1019,144 1012,153 C1003,164 999,177 1003,187 C1008,197 1020,202 1033.3,203.3"/>
+      <path d="M1015,151 C1026,163 1033,178 1033.3,203.3"/>
+      <path d="M1064,99 L1064,110 L1041.5,143"/>
+      <path d="M1080,119.5 L1045,166.7 L1045,202.7"/>
+      <path d="M1080,146.5 L1056,176.7 L1056,196.7"/>
+      <circle cx="1064" cy="92.7" r="6"/>
+      <circle cx="1036.7" cy="149" r="6"/>
+      <circle cx="1084" cy="114" r="6"/>
+      <circle cx="1084" cy="141" r="6"/>
+    </g>
+  </svg>
+  <text class="ink" x="117" y="94" font-size="35" font-weight="700">RL-Kernel <tspan class="muted" font-weight="400">×</tspan> verl-omni</text>
+  <text class="muted" x="1134" y="93" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="26">100 STEPS · H100 / B200</text>
+
+  <text class="ink" x="62" y="258" font-size="108" font-weight="700" letter-spacing="-5">MiniMax H3</text>
+  <text class="ink" x="66" y="329" font-size="56" font-weight="600" letter-spacing="-1.8">Zero train–rollout mismatch</text>
+
+  <g class="muted" font-size="31">
+    <text x="66" y="432">Rollout</text>
+    <text x="66" y="491">Training</text>
+    <text x="66" y="550">Difference</text>
+  </g>
+  <use href="#h3-cover-match-row" x="259" y="409"/>
+  <use href="#h3-cover-match-row" x="259" y="468"/>
+  <use href="#h3-cover-diff-row" x="259" y="527"/>
+
+  <rect class="result" x="913" y="398" width="221" height="169" rx="4"/>
+  <text class="result-ink" x="1023.5" y="504" text-anchor="middle" font-size="106" font-weight="700">0</text>
+  <text class="result-ink" x="1023.5" y="545" text-anchor="middle" font-size="23" font-weight="700" letter-spacing="1.4">MISMATCHES</text>
+</svg>

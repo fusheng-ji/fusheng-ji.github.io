@@ -250,6 +250,7 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  color-scheme: light dark;
 }
 
 .technical-report-entry .publication-meta-row {

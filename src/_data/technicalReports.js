@@ -8,10 +8,10 @@ export default [
     byline: "RL-Kernel Team",
     url: "https://verl-project.github.io/posts/2026-12-25-rl-kernel-zero-mismatch-minimax-h3/",
     media: {
-      src: "/assets/site-media/h3-zero-mismatch-cover.svg",
+      src: "/assets/site-media/minimax-h3-report-cover.svg",
       width: 1200,
       height: 630,
-      alt: "Cover: Zero train-rollout mismatch on MiniMax H3, RL-Kernel × verl-omni",
+      alt: "Matching training and rollout bit patterns illustrate zero mismatches over 100 MiniMax H3 training steps on H100 and B200.",
     },
     summary: "RL-Kernel uses the same sharded MiniMax H3 model for training and rollout in verl-omni. The two paths agreed bit for bit through 100 LoRA FlowGRPO steps on both H100 and B200 GPUs.",
     results: [
