@@ -32,7 +32,22 @@ test("public pages are reachable", async ({ page }) => {
 
 async function readNavigation(page, path) {
   await page.goto(path, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts?.ready);
+  if ((page.viewportSize()?.width ?? 1440) >= 901) {
+    await expect(page.locator(".navbar")).toHaveAttribute(
+      "data-site-glass-ready",
+      "true",
+    );
+  }
+  await page.evaluate(async () => {
+    await document.fonts?.ready;
+    const img = document.querySelector(".navbar-brand img");
+    if (img && !img.complete) {
+      await new Promise((resolve) => {
+        img.addEventListener("load", resolve, { once: true });
+        img.addEventListener("error", resolve, { once: true });
+      });
+    }
+  });
 
   return page.locator(".navbar").evaluate((navbar) => {
     const readStyle = (element, properties) => {
@@ -2019,3 +2034,65 @@ test("Water Pool skips the heavy simulation without WebGL", async ({
   expect(requests.some((url) => /chunks\/main\./.test(url))).toBe(false);
   await expect(page.locator(".no-webgl-message")).toBeVisible();
 });
+
+test("desktop liquid glass navbar renders feathered refraction and sliding droplet pill", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    !testInfo.project.name.startsWith("desktop-"),
+    "Desktop liquid glass navigation behavior",
+  );
+
+  await page.goto("/", { waitUntil: "networkidle" });
+  const navbar = page.locator(".navbar");
+  const pill = navbar.locator(".nav-liquid-pill");
+  const links = navbar.locator(".navbar-links > a");
+
+  await expect(navbar).toHaveAttribute("data-site-glass-ready", "true");
+  await expect(pill).toHaveCount(1);
+  await expect(pill).toHaveAttribute("data-pill-visible", "false");
+
+  const edgeMask = await navbar
+    .locator(".site-glass-edge")
+    .evaluate(
+      (el) => getComputedStyle(el).maskImage || getComputedStyle(el).webkitMaskImage,
+    );
+  expect(edgeMask).toContain("data:image/svg+xml");
+
+  const centerDelta = async (index) =>
+    navbar.evaluate((nav, idx) => {
+      const pillBox = nav.querySelector(".nav-liquid-pill").getBoundingClientRect();
+      const chipBox = nav
+        .querySelectorAll(".navbar-links > a")
+        [idx].querySelector(".nav-link-chip")
+        .getBoundingClientRect();
+      return Math.abs(
+        pillBox.left + pillBox.width / 2 - (chipBox.left + chipBox.width / 2),
+      );
+    }, index);
+
+  await links.nth(1).hover();
+  await expect(pill).toHaveAttribute("data-pill-visible", "true");
+  await expect.poll(() => centerDelta(1)).toBeLessThanOrEqual(2);
+
+  await links.nth(3).hover();
+  await expect.poll(() => centerDelta(3)).toBeLessThanOrEqual(2);
+
+  await page.mouse.move(10, 500);
+  await expect(pill).toHaveAttribute("data-pill-visible", "false");
+
+  await links.nth(2).focus();
+  await expect(pill).toHaveAttribute("data-pill-visible", "true");
+  await expect.poll(() => centerDelta(2)).toBeLessThanOrEqual(2);
+
+  await links.nth(2).evaluate((el) => el.blur());
+  await page
+    .locator("#Publications")
+    .evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await expect(pill).toHaveAttribute("data-pill-visible", "true");
+  await expect.poll(() => centerDelta(1)).toBeLessThanOrEqual(2);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(pill).toHaveAttribute("data-pill-visible", "false");
+});
+

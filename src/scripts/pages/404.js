@@ -114,7 +114,15 @@ initLogoFallback();
             import("../modules/glass-nav.js")
           ])
             .then(function (results) {
-              results[1].initSiteGlassNav();
+              requestFrame(function () {
+                if (typeof window.requestIdleCallback === "function") {
+                  window.requestIdleCallback(function () {
+                    results[1].initSiteGlassNav();
+                  }, { timeout: 120 });
+                } else {
+                  results[1].initSiteGlassNav();
+                }
+              });
             })
             .catch(function (error) {
               glassPromise = null;
