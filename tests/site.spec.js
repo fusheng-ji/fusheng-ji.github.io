@@ -301,6 +301,12 @@ test("News opens the MiniMax H3 report with keyboard-accessible details", async 
   await page.keyboard.press("Enter");
   await expect(report.getByRole("heading", { name: "Technical results" })).toBeVisible();
   await expect(contribution).toBeVisible();
+  const detailsFillRow = await report.evaluate(article => {
+    const actions = article.querySelector(".publication-actions").getBoundingClientRect();
+    const content = article.querySelector(".report-detail-content").getBoundingClientRect();
+    return Math.abs(content.left - actions.left) <= 1 && Math.abs(content.right - actions.right) <= 1;
+  });
+  expect(detailsFillRow).toBe(true);
   await page.keyboard.press("Space");
   await expect(contribution).toBeHidden();
 });
@@ -937,7 +943,7 @@ test("publication TLDRs toggle independently and expand without clipping", async
     if (!(await details.evaluate(element => element.open))) await details.locator("summary").click();
     await expect(details.locator(".entry-summary")).toHaveText(publication.summary);
   }
-  const metrics = await page.locator(".publication-tldr .entry-summary").evaluateAll(elements => elements.map(element => {
+  const metrics = await page.locator(".publication-entry .publication-tldr .entry-summary").evaluateAll(elements => elements.map(element => {
     const range = document.createRange();
     range.selectNodeContents(element);
     const bounds = element.getBoundingClientRect();
