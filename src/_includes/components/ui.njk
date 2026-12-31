@@ -16,7 +16,7 @@
 {% macro image(media, eager=false, extraClass="") %}
   <img
     src="{{ media.src }}"
-    {% if media.srcset %}srcset="{{ media.srcset }}" sizes="(max-width: 900px) 260px, 220px"{% endif %}
+    {% if media.srcset %}srcset="{{ media.srcset }}" sizes="{{ media.sizes or '(max-width: 900px) 260px, 220px' }}"{% endif %}
     width="{{ media.width }}"
     height="{{ media.height }}"
     alt="{{ media.alt }}"

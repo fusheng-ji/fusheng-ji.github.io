@@ -438,14 +438,6 @@ ul, li {
 .experience-detail-row {
   margin-top: 2px;
 }
-.entry-media-tags {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  margin: 12px auto 0;
-  text-align: center;
-}
 .experience-logo-stack {
   display: grid;
   gap: 16px;

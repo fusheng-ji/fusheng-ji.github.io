@@ -11,6 +11,9 @@ export default {
     email: "wenboji0420@gmail.com",
     portrait: {
       src: "/assets/site-media/wenbo-ji-portrait-denoised.webp",
+      srcset:
+        "/assets/site-media/wenbo-ji-portrait-denoised_660.webp 660w, /assets/site-media/wenbo-ji-portrait-denoised.webp 1122w",
+      sizes: "(max-width: 900px) 218px, 258px",
       width: 1122,
       height: 1122,
       alt: "Wenbo Ji portrait",

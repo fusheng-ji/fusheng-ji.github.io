@@ -704,10 +704,6 @@ body {
     gap: 10px 14px;
   }
 
-  .entry-media-tags {
-    justify-content: center;
-  }
-
   .entry-block,
   .collab-section {
     margin-top: 14px;

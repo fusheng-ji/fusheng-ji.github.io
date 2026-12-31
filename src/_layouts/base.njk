@@ -7,7 +7,7 @@
   <meta name="description" content="{{ description or site.description }}">
   <link rel="canonical" href="{{ site.url }}{{ page.url }}">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96">
-  <link rel="preload" href="/assets/fonts/inter/inter-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter/inter-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ title or site.title }}">
   <meta property="og:description" content="{{ description or site.description }}">
@@ -16,8 +16,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="{{ 'site.css' | asset }}">
   <noscript><link rel="stylesheet" href="{{ 'gallery.css' | asset }}"></noscript>
-  {% if hasContributions %}<link rel="stylesheet" href="{{ 'contributions.css' | asset }}">{% endif %}
   <script type="application/ld+json">{{ metadata.jsonLd | json | safe }}</script>
+  {% set entryScript = "site.js" %}
+  {% include "components/module-preloads.njk" %}
   <script type="module" src="{{ 'site.js' | asset }}"></script>
 </head>
 <body data-desktop-stylesheet="{{ 'desktop.css' | asset }}">

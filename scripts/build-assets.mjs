@@ -16,7 +16,6 @@ const entryPoints = [
   ["site.css", "src/styles/main.css"],
   ["desktop.css", "src/styles/desktop.css"],
   ["gallery.css", "src/styles/gallery.css"],
-  ["contributions.css", "src/styles/components/contributions.css"],
   ["site.js", "src/scripts/site.js"],
   ["page-404.css", "src/styles/pages/404.css"],
   ["page-404.js", "src/scripts/pages/404.js"],
@@ -38,6 +37,9 @@ const groups = [".css", ".js"]
     entries: entryPoints.filter(({ logicalName }) => extname(logicalName) === extension),
   }))
   .filter(({ entries }) => entries.length);
+
+const preloadedPages = ["site.js", "page-404.js"];
+const glassNavSource = "src/scripts/modules/glass-nav.js";
 
 function entryName(logicalName) {
   return logicalName.slice(0, -extname(logicalName).length);
@@ -74,6 +76,41 @@ function buildOptions(group, watchMode) {
   };
 }
 
+function publicPath(outputPath) {
+  const path = relative(outputDirectory, resolve(root, outputPath)).replaceAll("\\", "/");
+  return `/assets/generated/${path}`;
+}
+
+function staticImports(outputs, outputPath, found = new Set()) {
+  for (const { path, kind } of outputs[outputPath].imports) {
+    if (kind !== "import-statement" || !outputs[path] || found.has(path)) continue;
+    found.add(path);
+    staticImports(outputs, path, found);
+  }
+  return found;
+}
+
+// Lists the chunks each page needs, so it can fetch them without discovering them one by one.
+function preloadLists(outputs) {
+  const outputFor = (source) => Object.keys(outputs).find((path) => outputs[path].entryPoint === source);
+  const lists = {};
+  const shared = new Set();
+
+  for (const page of preloadedPages) {
+    const entry = outputFor(entryPoints.find(({ logicalName }) => logicalName === page).source);
+    if (!entry) return lists; // The stylesheet build has no modules.
+    const chunks = [...staticImports(outputs, entry)];
+    chunks.forEach((path) => shared.add(path));
+    lists[`preload:${page}`] = chunks.map(publicPath);
+  }
+
+  const glassNav = outputFor(glassNavSource);
+  lists["preload:glass-nav.js"] = [glassNav, ...staticImports(outputs, glassNav)]
+    .filter((path) => !shared.has(path))
+    .map(publicPath);
+  return lists;
+}
+
 function manifestFromResults(results) {
   const sourceToLogicalName = new Map(
     entryPoints.map(({ logicalName, source }) => [resolve(root, source), logicalName]),
@@ -81,12 +118,12 @@ function manifestFromResults(results) {
   const manifest = {};
 
   for (const result of results) {
+    Object.assign(manifest, preloadLists(result.metafile.outputs));
     for (const [outputPath, metadata] of Object.entries(result.metafile.outputs)) {
       if (!metadata.entryPoint) continue;
       const logicalName = sourceToLogicalName.get(resolve(root, metadata.entryPoint));
       if (!logicalName) continue;
-      const publicPath = relative(outputDirectory, resolve(root, outputPath)).replaceAll("\\", "/");
-      manifest[logicalName] = `/assets/generated/${publicPath}`;
+      manifest[logicalName] = publicPath(outputPath);
     }
   }
 
@@ -105,9 +142,11 @@ async function buildOnce() {
 async function watch() {
   rmSync(outputDirectory, { recursive: true, force: true });
   mkdirSync(outputDirectory, { recursive: true });
-  writeManifest(Object.fromEntries(
-    entryPoints.map(({ logicalName }) => [logicalName, `/assets/generated/${logicalName}`]),
-  ));
+  writeManifest(Object.fromEntries([
+    ...entryPoints.map(({ logicalName }) => [logicalName, `/assets/generated/${logicalName}`]),
+    // Preloads only matter for hashed builds; the watcher's chunk names keep changing.
+    ...[...preloadedPages, "glass-nav.js"].map((name) => [`preload:${name}`, []]),
+  ]));
 
   const contexts = await Promise.all(
     groups.map((group) => context(buildOptions(group, true))),

@@ -6,7 +6,7 @@ export default [
     summary:
       "A static handbook for understanding how modern AI systems train, serve, generate, route, compress, and fail.",
     media: {
-      src: "/assets/site-media/infralens-banner_640.jpg",
+      src: "/assets/site-media/infralens-banner_640.webp",
       width: 640,
       height: 360,
       alt: "InfraLens slogan banner",
@@ -33,7 +33,7 @@ export default [
     summary:
       "An open-source toolkit for building reusable user study questionnaires and experiment workflows.",
     media: {
-      src: "/assets/site-media/openuserstudykit-banner_640.jpg",
+      src: "/assets/site-media/openuserstudykit-banner_640.webp",
       width: 640,
       height: 360,
       alt: "OpenUserStudyKit slogan banner",
@@ -60,7 +60,7 @@ export default [
     summary:
       'A lightweight audio-driven 2D avatar solution that runs entirely in the browser using WASM based on <a href="https://github.com/HumanAIGC/lite-avatar" class="inherit-link">Lite-avatar</a>. No backend server required.',
     media: {
-      src: "/assets/site-media/liteavatar-wasm-banner_640.jpg",
+      src: "/assets/site-media/liteavatar-wasm-banner_640.webp",
       width: 640,
       height: 360,
       alt: "LiteAvatar WASM slogan banner",

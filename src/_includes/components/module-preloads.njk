@@ -1,0 +1,3 @@
+{% for href in ("preload:" + entryScript) | asset %}<link rel="modulepreload" href="{{ href }}">
+  {% endfor %}{# The glass navigation is desktop only, so phones must not fetch it. #}{% for href in "preload:glass-nav.js" | asset %}<link rel="modulepreload" href="{{ href }}" media="(min-width: 901px)">
+  {% endfor %}<link rel="preload" href="{{ 'desktop.css' | asset }}" as="style" media="(min-width: 901px)">

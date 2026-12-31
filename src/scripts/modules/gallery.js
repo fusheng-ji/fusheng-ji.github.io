@@ -1,4 +1,4 @@
-import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, toArray, toggleClass } from "./core.js";
+import { addClass, removeClass, scrollElementIntoView, toArray, toggleClass } from "./core.js";
 
   var DESKTOP_GALLERY_QUERY = '(min-width: 901px)';
   var REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -33,8 +33,7 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
 
   function getClosest(element, selector) {
     if (!element || element === document) return null;
-    if (typeof element.closest === 'function') return element.closest(selector);
-    return closest(element, selector);
+    return element.closest(selector);
   }
 
   function isInteractiveTarget(element) {
@@ -464,11 +463,11 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
       }
       setStackStatus(state, Boolean(config.announce));
       if (config.announce && activeCard && !lightboxContext) {
-        requestFrame(function () {
+        requestAnimationFrame(function () {
           startCardVideoPreview(activeCard);
         });
       }
-      requestFrame(function () {
+      requestAnimationFrame(function () {
         removeClass(state.root, 'is-instant');
       });
     }
@@ -571,7 +570,7 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
       lightbox.hidden = false;
       document.body.classList.add('is-gallery-lightbox-open');
       if (closeButton) closeButton.focus({ preventScroll: true });
-      requestFrame(function () {
+      requestAnimationFrame(function () {
         if (lightboxContext === context) addClass(lightbox, 'is-open');
       });
     }
@@ -1021,7 +1020,7 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
     });
 
     window.addEventListener('resize', function () {
-      requestFrame(function () {
+      requestAnimationFrame(function () {
         updateIndicator(getButton(currentTab), true);
       });
     });
@@ -1033,8 +1032,6 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
       };
       if (desktopGalleryQuery.addEventListener) {
         desktopGalleryQuery.addEventListener('change', handleDesktopGalleryChange);
-      } else if (desktopGalleryQuery.addListener) {
-        desktopGalleryQuery.addListener(handleDesktopGalleryChange);
       }
     }
 
@@ -1047,7 +1044,7 @@ import { addClass, closest, removeClass, requestFrame, scrollElementIntoView, to
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {
-        requestFrame(function () {
+        requestAnimationFrame(function () {
           updateIndicator(getButton(currentTab), true);
         });
       });

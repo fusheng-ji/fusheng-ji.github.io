@@ -1,355 +1,183 @@
-  function toArray(list) {
-    return Array.prototype.slice.call(list || []);
-  }
+const DESKTOP_QUERY = "(min-width: 901px)";
 
-  function ready(callback) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', callback);
-      return;
+export function toArray(list) {
+  return Array.from(list || []);
+}
+
+export function addClass(element, className) {
+  element?.classList.add(className);
+}
+
+export function removeClass(element, className) {
+  element?.classList.remove(className);
+}
+
+export function toggleClass(element, className, enabled) {
+  element?.classList.toggle(className, Boolean(enabled));
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function loadStylesheet(href) {
+  if (!href) return Promise.resolve();
+
+  let link = toArray(document.querySelectorAll("link[data-deferred-stylesheet]"))
+    .find((item) => item.dataset.deferredStylesheet === href);
+  if (link?.sheet) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const isNew = !link;
+    if (isNew) {
+      link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.dataset.deferredStylesheet = href;
     }
+    link.addEventListener("load", resolve, { once: true });
+    link.addEventListener("error", reject, { once: true });
+    if (isNew) document.head.appendChild(link);
+  });
+}
 
-    callback();
+export function initInitialScrollPosition() {
+  window.history.scrollRestoration = "manual";
+
+  function scrollToTopIfNoHash() {
+    if (!window.location.hash) window.scrollTo(0, 0);
   }
 
-  function getElement(id) {
-    return document.getElementById(id);
+  scrollToTopIfNoHash();
+  window.addEventListener("pageshow", scrollToTopIfNoHash);
+  window.addEventListener("load", () => requestAnimationFrame(scrollToTopIfNoHash));
+}
+
+export function initMobileNavbar() {
+  const navbar = document.querySelector(".navbar");
+  const toggle = document.querySelector(".navbar-toggle");
+  const navLinks = document.getElementById("site-nav");
+  if (!navbar || !toggle || !navLinks) return;
+
+  function setOpen(isOpen) {
+    toggleClass(navbar, "is-open", isOpen);
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
   }
 
-  function getData(element, name) {
-    if (!element) return '';
-    return element.getAttribute('data-' + name.replace(/([A-Z])/g, '-$1').toLowerCase()) || '';
-  }
+  toggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setOpen(!navbar.classList.contains("is-open"));
+  });
 
-  function setData(element, name, value) {
-    if (!element) return;
-    element.setAttribute('data-' + name.replace(/([A-Z])/g, '-$1').toLowerCase(), String(value));
-  }
+  navLinks.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setOpen(false));
+  });
 
-  function hasClass(element, className) {
-    if (!element) return false;
-    if (element.classList) return element.classList.contains(className);
-    return (' ' + element.className + ' ').indexOf(' ' + className + ' ') > -1;
-  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setOpen(false);
+  });
 
-  function addClass(element, className) {
-    if (!element || hasClass(element, className)) return;
-    if (element.classList) {
-      element.classList.add(className);
-      return;
-    }
-    element.className = (element.className ? element.className + ' ' : '') + className;
-  }
+  document.addEventListener("click", (event) => {
+    if (navbar.classList.contains("is-open") && !navbar.contains(event.target)) setOpen(false);
+  });
 
-  function removeClass(element, className) {
-    if (!element) return;
-    if (element.classList) {
-      element.classList.remove(className);
-      return;
-    }
-    element.className = (' ' + element.className + ' ').replace(' ' + className + ' ', ' ').replace(/^\s+|\s+$/g, '');
-  }
+  window.matchMedia(DESKTOP_QUERY).addEventListener("change", (event) => {
+    if (event.matches) setOpen(false);
+  });
+}
 
-  function toggleClass(element, className, enabled) {
-    if (enabled) addClass(element, className);
-    else removeClass(element, className);
-  }
-
-  function closest(element, selector) {
-    while (element && element.nodeType === 1) {
-      if (element.matches && element.matches(selector)) return element;
-      if (element.webkitMatchesSelector && element.webkitMatchesSelector(selector)) return element;
-      if (element.msMatchesSelector && element.msMatchesSelector(selector)) return element;
-      element = element.parentElement;
-    }
-    return null;
-  }
-
-  function requestFrame(callback) {
-    return (window.requestAnimationFrame || function (fn) {
-      return window.setTimeout(fn, 16);
-    })(callback);
-  }
-
-  function cancelFrame(id) {
-    (window.cancelAnimationFrame || window.clearTimeout)(id);
-  }
-
-  function prefersReducedMotion() {
-    return Boolean(
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  }
-
-  function isHidden(element) {
-    return !element || window.getComputedStyle(element).display === 'none';
-  }
-
-  function setBlockExpanded(link, block) {
-    if (!link || !block) return;
-    link.setAttribute('aria-expanded', String(!isHidden(block)));
-  }
-
-  window.toggleblock = function toggleblock(blockId) {
-    var block = getElement(blockId);
-    if (!block) return false;
-
-    block.style.display = isHidden(block) ? 'block' : 'none';
-    return false;
+// An inline script beside each disclosure sets the first state before it is painted.
+function collapseBelow(disclosure, query) {
+  if (!disclosure) return;
+  const narrow = window.matchMedia(query);
+  const sync = () => {
+    disclosure.open = !narrow.matches;
   };
+  sync();
+  narrow.addEventListener("change", sync);
+}
 
-  function initInitialScrollPosition() {
+export function initHeroBioDisclosure() {
+  collapseBelow(document.querySelector(".hero-bio-more"), "(max-width: 768px)");
+}
+
+export function initNewsArchiveDisclosure() {
+  collapseBelow(document.getElementById("old_news"), "(max-width: 900px)");
+}
+
+export function scrollElementIntoView(element, immediate) {
+  element?.scrollIntoView({
+    behavior: immediate || prefersReducedMotion() ? "auto" : "smooth",
+    block: "nearest",
+    inline: "center",
+  });
+}
+
+export function initSmoothScroll() {
+  function getOffset() {
+    const nav = document.querySelector(".navbar");
+    if (!nav) return 12;
+
+    const navRect = nav.getBoundingClientRect();
+    return Math.max(0, navRect.top) + navRect.height + 16;
+  }
+
+  function getTarget(hash) {
     try {
-      if ('scrollRestoration' in window.history) {
-        window.history.scrollRestoration = 'manual';
-      }
-    } catch (error) {
-      console.warn('Unable to disable scroll restoration:', error);
-    }
-
-    function scrollToTopIfNoHash() {
-      if (window.location.hash) return;
-      window.scrollTo(0, 0);
-    }
-
-    scrollToTopIfNoHash();
-    window.addEventListener('pageshow', scrollToTopIfNoHash);
-    window.addEventListener('load', function () {
-      requestFrame(scrollToTopIfNoHash);
-    });
-  }
-
-  function initToggleLinks() {
-    toArray(document.querySelectorAll('[data-toggle-target]')).forEach(function (link) {
-      var blockId = link.getAttribute('data-toggle-target');
-      var block = getElement(blockId);
-
-      setBlockExpanded(link, block);
-
-      link.addEventListener('click', function (event) {
-        event.preventDefault();
-        window.toggleblock(blockId);
-        setBlockExpanded(link, block);
-      });
-    });
-  }
-
-  function setNavOpen(navbar, toggle, isOpen) {
-    if (!navbar || !toggle) return;
-    toggleClass(navbar, 'is-open', isOpen);
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
-  }
-
-  function initMobileNavbar() {
-    var navbar = document.querySelector('.navbar');
-    var toggle = document.querySelector('.navbar-toggle');
-    var navLinks = getElement('site-nav');
-    if (!navbar || !toggle || !navLinks) return;
-
-    toggle.addEventListener('click', function (event) {
-      event.stopPropagation();
-      setNavOpen(navbar, toggle, !hasClass(navbar, 'is-open'));
-    });
-
-    toArray(navLinks.querySelectorAll('a')).forEach(function (link) {
-      link.addEventListener('click', function () {
-        setNavOpen(navbar, toggle, false);
-      });
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        setNavOpen(navbar, toggle, false);
-      }
-    });
-
-    document.addEventListener('click', function (event) {
-      if (!hasClass(navbar, 'is-open')) return;
-      if (navbar.contains(event.target)) return;
-      setNavOpen(navbar, toggle, false);
-    });
-
-    window.addEventListener('resize', function () {
-      if (window.matchMedia && window.matchMedia('(min-width: 901px)').matches) {
-        setNavOpen(navbar, toggle, false);
-      }
-    });
-  }
-
-  function initHeroBioDisclosure() {
-    var disclosure = document.querySelector('.hero-bio-more');
-    if (!disclosure || !window.matchMedia) return;
-
-    var mobileQuery = window.matchMedia('(max-width: 768px)');
-
-    function syncDisclosure(event) {
-      disclosure.open = !event.matches;
-    }
-
-    syncDisclosure(mobileQuery);
-
-    if (mobileQuery.addEventListener) {
-      mobileQuery.addEventListener('change', syncDisclosure);
-    } else if (mobileQuery.addListener) {
-      mobileQuery.addListener(syncDisclosure);
+      return hash ? document.querySelector(hash) : null;
+    } catch {
+      return null; // The hash is not a valid selector.
     }
   }
 
-  function initNewsArchiveDisclosure() {
-    var archive = getElement('old_news');
-    if (!archive || !window.matchMedia) return;
+  // The gallery's media can still change the layout after the first scroll.
+  function stabilizeGalleryScroll(hash) {
+    if (!["#gallery", "#blender-gallery", "#threejs-arts"].includes(hash)) return;
 
-    var mobileQuery = window.matchMedia('(max-width: 900px)');
+    let remainingCorrections = 4;
 
-    function syncDisclosure(event) {
-      archive.open = !event.matches;
-    }
-
-    syncDisclosure(mobileQuery);
-
-    if (mobileQuery.addEventListener) {
-      mobileQuery.addEventListener('change', syncDisclosure);
-    } else if (mobileQuery.addListener) {
-      mobileQuery.addListener(syncDisclosure);
-    }
-  }
-
-  function initLogoFallback() {
-    var logo = document.querySelector('.navbar-brand img[data-fallback-src]');
-    if (!logo) return;
-
-    function useFallback() {
-      if (getData(logo, 'fallbackApplied') === 'true') return;
-      setData(logo, 'fallbackApplied', 'true');
-      logo.src = getData(logo, 'fallbackSrc');
-    }
-
-    logo.addEventListener('error', useFallback);
-
-    if (logo.complete && logo.naturalWidth === 0) {
-      useFallback();
-    }
-  }
-
-  function scrollElementIntoView(element, immediate) {
-    if (!element || typeof element.scrollIntoView !== 'function') return;
-
-    try {
-      element.scrollIntoView({
-        behavior: immediate || prefersReducedMotion() ? 'auto' : 'smooth',
-        block: 'nearest',
-        inline: 'center'
-      });
-    } catch (error) {
-      element.scrollIntoView();
-    }
-  }
-
-  function initSmoothScroll() {
-    function getOffset() {
-      var nav = document.querySelector('.navbar');
-      if (!nav) return 12;
-
-      var navRect = nav.getBoundingClientRect();
-      return Math.max(0, navRect.top) + navRect.height + 16;
-    }
-
-    function getTarget(hash) {
-      try {
-        return hash ? document.querySelector(hash) : null;
-      } catch (error) {
-        return null;
-      }
-    }
-
-    function stabilizeGalleryScroll(hash) {
-      if (['#gallery', '#blender-gallery', '#threejs-arts'].indexOf(hash) === -1) return;
-
-      var remainingCorrections = 4;
-
-      function correctAfterMediaLayout() {
-        var target = getTarget(hash);
-        if (!target) return;
-
-        var targetOffset = target.getBoundingClientRect().top - getOffset();
-        if (Math.abs(targetOffset) > 2) {
-          window.scrollTo(0, window.pageYOffset + targetOffset);
-        }
-
-        remainingCorrections -= 1;
-        if (remainingCorrections > 0) {
-          window.setTimeout(correctAfterMediaLayout, 300);
-        }
-      }
-
-      window.setTimeout(correctAfterMediaLayout, 700);
-    }
-
-    function scrollToHash(hash, replaceState) {
-      if (!hash || hash === '#') return;
-
-      var target = getTarget(hash);
+    function correctAfterMediaLayout() {
+      const target = getTarget(hash);
       if (!target) return;
 
-      var top = target.getBoundingClientRect().top + window.pageYOffset - getOffset();
-      var supportsSmoothScroll = 'scrollBehavior' in document.documentElement.style && !prefersReducedMotion();
+      const targetOffset = target.getBoundingClientRect().top - getOffset();
+      if (Math.abs(targetOffset) > 2) window.scrollTo(0, window.scrollY + targetOffset);
 
-      if (supportsSmoothScroll) {
-        window.scrollTo({ top: top, behavior: 'smooth' });
-      } else {
-        window.scrollTo(0, top);
-      }
-
-      stabilizeGalleryScroll(hash);
-
-      if (replaceState) {
-        try {
-          window.history.replaceState(null, '', hash);
-        } catch (error) {
-          console.warn('Unable to update history state:', error);
-        }
-      }
+      remainingCorrections -= 1;
+      if (remainingCorrections > 0) window.setTimeout(correctAfterMediaLayout, 300);
     }
 
-    toArray(document.querySelectorAll('.navbar a[href^="#"]')).forEach(function (link) {
-      link.addEventListener('click', function (event) {
-        var hash = link.getAttribute('href');
-        if (!hash || hash.length <= 1) return;
-
-        event.preventDefault();
-        scrollToHash(hash, false);
-      });
-    });
-
-    if (window.location.hash) {
-      window.setTimeout(function () {
-        scrollToHash(window.location.hash, true);
-      }, 0);
-    }
-
-    window.addEventListener('hashchange', function () {
-      scrollToHash(window.location.hash, false);
-    });
+    window.setTimeout(correctAfterMediaLayout, 700);
   }
 
-export {
-  addClass,
-  cancelFrame,
-  closest,
-  getElement,
-  initHeroBioDisclosure,
-  initInitialScrollPosition,
-  initLogoFallback,
-  initMobileNavbar,
-  initNewsArchiveDisclosure,
-  initSmoothScroll,
-  initToggleLinks,
-  prefersReducedMotion,
-  ready,
-  removeClass,
-  requestFrame,
-  scrollElementIntoView,
-  toArray,
-  toggleClass,
-};
+  function scrollToHash(hash, replaceState) {
+    if (!hash || hash === "#") return;
+
+    const target = getTarget(hash);
+    if (!target) return;
+
+    const top = target.getBoundingClientRect().top + window.scrollY - getOffset();
+    if (prefersReducedMotion()) window.scrollTo(0, top);
+    else window.scrollTo({ top, behavior: "smooth" });
+
+    stabilizeGalleryScroll(hash);
+    if (replaceState) window.history.replaceState(null, "", hash);
+  }
+
+  document.querySelectorAll('.navbar a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const hash = link.getAttribute("href");
+      if (hash.length <= 1) return;
+
+      event.preventDefault();
+      scrollToHash(hash, false);
+    });
+  });
+
+  if (window.location.hash) {
+    window.setTimeout(() => scrollToHash(window.location.hash, true), 0);
+  }
+
+  window.addEventListener("hashchange", () => scrollToHash(window.location.hash, false));
+}
