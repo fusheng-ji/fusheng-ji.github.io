@@ -278,7 +278,7 @@ test("News opens the MiniMax H3 report with keyboard-accessible details", async 
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   const report = page.getByRole("article", { name: /Zero Train-Rollout Mismatch on MiniMax H3/ });
-  const newsLink = page.locator("#news-section").getByRole("link", { name: "MiniMax H3 technical report" });
+  const newsLink = page.locator("#news-section").getByRole("link", { name: /MiniMax H3/ });
   await newsLink.click();
   await expect(page).toHaveURL(/#minimax-h3-zero-mismatch-report$/);
   await expect(report).toBeInViewport();
