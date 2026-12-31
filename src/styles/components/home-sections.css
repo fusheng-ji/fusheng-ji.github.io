@@ -285,6 +285,10 @@ ul, li {
     margin-bottom: 0;
   }
 
+  .hero-bio-cell > .hero-maintainer-line {
+    margin-top: 12px;
+  }
+
   .hero-media-cell {
     display: block;
   }
