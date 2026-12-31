@@ -1998,24 +1998,77 @@ test("gallery poster waits for the Blender tab", async ({ page }, testInfo) => {
     .toBe(true);
 });
 
-test("404 card animation idles after settling", async ({ page }, testInfo) => {
+test("404 postcard stops drawing after settling", async ({ page }, testInfo) => {
   test.skip(
     testInfo.project.name !== "desktop-1440",
     "Single runtime-performance sample",
   );
   await page.addInitScript(() => {
-    window.__cardWrites = 0;
-    const original = CSSStyleDeclaration.prototype.setProperty;
-    CSSStyleDeclaration.prototype.setProperty = function (name, ...args) {
-      if (name === "--mx") window.__cardWrites += 1;
-      return original.call(this, name, ...args);
-    };
+    window.__cardDraws = 0;
+    for (const name of ["WebGLRenderingContext", "WebGL2RenderingContext"]) {
+      const original = window[name].prototype.drawArrays;
+      window[name].prototype.drawArrays = function (...args) {
+        if (this.canvas.closest?.(".postcard-3d")) window.__cardDraws += 1;
+        return original.apply(this, args);
+      };
+    }
   });
   await page.goto("/404.html", { waitUntil: "networkidle" });
-  await page.waitForTimeout(300);
-  const settledWrites = await page.evaluate(() => window.__cardWrites);
-  await page.waitForTimeout(400);
-  expect(await page.evaluate(() => window.__cardWrites)).toBe(settledWrites);
+  const webgl = await page.evaluate(() =>
+    Boolean(document.createElement("canvas").getContext("webgl")),
+  );
+  test.skip(!webgl, "WebGL is unavailable in this browser");
+  await expect(page.locator(".postcard-3d")).toHaveClass(/has-3d/);
+  const drawsWhileWaiting = async () => {
+    const before = await page.evaluate(() => window.__cardDraws);
+    await page.waitForTimeout(400);
+    return (await page.evaluate(() => window.__cardDraws)) - before;
+  };
+  await expect.poll(drawsWhileWaiting, { timeout: 15000 }).toBe(0);
+  expect(await page.evaluate(() => window.__cardDraws)).toBeGreaterThan(0);
+});
+
+test("404 postcard flips by click and keyboard", async ({
+  page,
+}) => {
+  await page.goto("/404.html", { waitUntil: "networkidle" });
+  const card = page.locator(".postcard-3d");
+  const stage = page.locator(".postcard-stage");
+  await expect(card).toHaveAttribute("data-side", "front");
+  await expect(page.locator("main").locator("a, button")).toHaveCount(0);
+
+  await stage.click();
+  await expect(card).toHaveAttribute("data-side", "back");
+  await expect(card.getByRole("status")).toContainText("back");
+  await stage.press("Enter");
+  await expect(card).toHaveAttribute("data-side", "front");
+
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("404 postcard falls back to flippable images without WebGL", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "mobile-390",
+    "Single capability-fallback sample",
+  );
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/404.html", { waitUntil: "networkidle" });
+  const front = page.locator('[data-texture="front"]');
+  const back = page.locator('[data-texture="back"]');
+  await expect(page.locator(".postcard-3d")).not.toHaveClass(/has-3d/);
+  await expect(front).toBeVisible();
+  await page.locator(".postcard-stage").click();
+  await expect(back).toBeVisible();
+  await expect(front).toBeHidden();
 });
 
 test("Water Pool skips the heavy simulation without WebGL", async ({
