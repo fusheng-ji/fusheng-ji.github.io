@@ -47,6 +47,14 @@ async function readNavigation(page, path) {
         img.addEventListener("error", resolve, { once: true });
       });
     }
+    // Mounting the glass transitions the navbar's shadow; read the end state.
+    const navbar = document.querySelector(".navbar");
+    await Promise.allSettled(
+      navbar
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((transition) => transition.finished),
+    );
   });
 
   return page.locator(".navbar").evaluate((navbar) => {
