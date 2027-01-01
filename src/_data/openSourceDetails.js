@@ -6,16 +6,16 @@ const detail = (repository, number, topic, linkLabel, mechanism, validation) => 
 const records = [
   detail("RL-Align/RL-Kernel", 1064, "MiniMax H3 CUDA rollout", "Hopper GEMMs for MiniMax H3",
     "Enable QuACK base GEMMs in the strict H3 grid on Hopper.",
-    "On four H100s, the median 768p, 10-denoising-step rollout drops from 48.85 s to 25.00 s versus the prior Triton path, with identical replay digests."),
+    "On four H100s, the median 768p, 10-denoising-step rollout drops from 48.85 s to 25.00 s versus the prior Triton path, with identical replay digests. It targets the MiniMax H3 integration branch, not main."),
   detail("RL-Align/RL-Kernel", 1072, "MiniMax H3 Image consistency", "Deterministic FA4 across image runtimes",
     "Run the strict text-to-image and image-edit paths on deterministic FlashAttention 4 across Diffusers, SGLang, and vLLM-Omni.",
     "Separate H100 and B200 runs pass the end-to-end gates for strict rollout, replay, and topology replay."),
   detail("RL-Align/RL-Kernel", 1080, "Shared MoE arithmetic", "Megatron strict MoE binding",
     "Bind Megatron's MoE forward to the implementation used by vLLM and preserve Megatron and Miles router replay.",
     "On H100, strict-layer digests match across environments at 1–1,024 tokens and routing replay passes. The binding is limited to TP/EP/ETP=1."),
-  detail("RL-Align/RL-Kernel", 1041, "Distributed log-probability replay", "Kimi K3.1 full-checkpoint replay",
-    "Qualify selected-token log-probability replay across tensor, pipeline, context, and expert parallel layouts.",
-    "The 2,848 target log-probabilities match a streamed single-GPU reference bit-for-bit in the checked full-checkpoint layouts on 16 and 32 B200s."),
+  detail("RL-Align/RL-Kernel", 1062, "Full-size Kimi K3.1 RL", "Kimi K3.1 multi-update strict run",
+    "Run Miles training and SGLang rollout on shared strict arithmetic, and verify after every update that the rollout serves the trainer's current LoRA.",
+    "Released 93-layer weights on 32 B200s, one run with the opt-in strict contract v5: 0 of 11,226,003 tokens differ across 10 updates. Against native runs on other nodes, rollout takes 1.19× the time. It targets the Kimi K3.1 integration branch, not main."),
   detail("hao-ai-lab/FastVideo", 2058, "GPU memory management in video generation", "Reclaim negative-prompt encoder memory",
     "Collect reference cycles between encoder layers and parameter loaders after negative-prompt encoding, then release cached CUDA blocks.",
     "DGX Spark, Wan2.1-T2V-1.3B: allocated memory fell by 21.16 GiB before training continued."),
@@ -75,7 +75,16 @@ const records = [
     "An eight-B200 DP/Ulysses/CFG matrix verifies missing/duplicated-output fixes and coordinated VAE collectives."),
   detail("RL-Align/RL-Kernel", 495, "Bounded-memory log-probability backward", "Zero-workspace logp gradients",
     "Fuse direct-write logp gradients with a bounded chunked fallback.",
-    "One B200, BF16 32768×151936 logits: peak memory 46.37 → 9.27 GiB including gradients; some tuned cross-entropy alternatives are faster."),
+    "One B200, BF16 32768×151936 logits: peak memory 46.37 → 9.27 GiB including gradients and median forward/backward 57.1 → 27.2 ms versus the previous backward; some tuned cross-entropy alternatives are faster."),
+  detail("verl-project/verl-omni", 1201, "Zero-mismatch MiniMax H3 training", "MiniMax H3 example with RL-Kernel",
+    "Run the actor and the rollout on one sharded H3 implementation, loaded as an external plug-in.",
+    "Log-probabilities match at all 100 steps on eight H100s and on eight B200s. Median step time is within 3% of the stock recipe, with 11.8–13.1 GiB more peak memory per GPU. The 100-step runs used an earlier build of the same integration."),
+  detail("verl-project/verl-omni", 1234, "Matched attention backends", "cuDNN attention for actor and rollout",
+    "Accept cuDNN as an explicit attention pair, because importing vLLM turns it off for PyTorch's automatic selection.",
+    "Wan2.1-1.3B DanceGRPO on two B200s with smaller batches than the recipe: 66.7 → 47.6 s per step at 704×1280 with 8 frames, and 196.4 → 98.8 s at 480×832 with 81 frames. Defaults are unchanged."),
+  detail("verl-project/verl-omni", 1233, "Prompt cache correctness", "H3 prompt cache keyed on token IDs",
+    "Put the token IDs in the prompt text, so that vLLM-Omni's cache can tell pretokenized prompts apart.",
+    "On eight B200s with the cache on, requests with the wrong text features fall from 57 to 0 of 64 with FlowGRPO and from 58 to 0 of 64 with DiffusionNFT. The cache is off by default."),
 ];
 
 export default {
@@ -83,7 +92,7 @@ export default {
   // Balance verified personal impact and technical depth with community reach
   // and research relevance. Reassess with new evidence, not automatic star/status updates.
   repositoryOrder: [
-    "RL-Align/RL-Kernel",
+    "RL-Align/RL-Kernel", "verl-project/verl-omni",
     "Dao-AILab/flash-attention", "hao-ai-lab/FastVideo", "sgl-project/sglang",
     "xdit-project/xDiT", "modelscope/DiffSynth-Studio", "vllm-project/vllm-omni",
   ],

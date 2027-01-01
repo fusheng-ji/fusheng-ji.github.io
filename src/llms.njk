@@ -33,9 +33,11 @@ LinkedIn: https://www.linkedin.com/in/wenbo-ji-6950b9187
 {% endfor %}
 - **High-Performance ML Systems & GPU Kernel Optimization**:
 {% for repository in openSource.repositoryGroups %}
-  - *{{ repository.label }}*: {{ repository.technicalSummary }}
+  - *{{ repository.label }}*: {% for item in repository.highlights %}{{ item.title }}{% if item.inReview %} (In review.){% endif %} {% endfor %}
+
+
 {% endfor %}
-  Detailed mechanisms, benchmark conditions, limitations, hardware, and PR statuses are listed under Open Source ML Systems & Kernel Contributions below.
+  Results, detailed mechanisms, benchmark conditions, limitations, hardware, and PR statuses are listed under Open Source ML Systems & Kernel Contributions below.
 - **Spatial Intelligence & 3D/4D Dynamics**:
 {% for publication in publications %}
 {% if publication.id == "csg-fusion-publication" or publication.id == "litetracker-publication" %}
@@ -73,8 +75,12 @@ LinkedIn: https://www.linkedin.com/in/wenbo-ji-6950b9187
 Hardware labels identify the tested GPU: NVIDIA H100 (Hopper) or NVIDIA B200 (Blackwell). Results retain their original model, configuration, and validation limits; they are not cross-architecture comparisons. No architecture is inferred when the validation does not name a GPU.
 {% for repository in openSource.repositoryGroups %}
 {% set role = openSource.repositoryIntros[repository.name].role %}
-- **{{ repository.label }}**{% if role %} — {{ role }}{% endif %}: {{ repository.technicalSummary }}
+- **{{ repository.label }}**{% if role %} — {{ role }}{% endif %}: {{ openSource.repositoryIntros[repository.name].text }}
   Repository: {{ repository.url }}
+  {% for item in repository.highlights %}
+  - {{ item.title }} {{ item.text }}{% if item.inReview %} (In review.){% endif %}{% for pr in item.pullRequests %} #{{ pr.number }}{% endfor %}{% if item.link %} {{ item.link.label }}: {{ site.url if item.link.url.startsWith("/") }}{{ item.link.url }}{% endif %}
+
+  {% endfor %}
   {% for topic in repository.topics %}
   - *{{ topic.title }}*:
     {% for pr in topic.pullRequests %}

@@ -1,13 +1,13 @@
 {
   "version": 2,
   "username": "fusheng-ji",
-  "fetchedAt": "2026-12-12T16:09:25.568Z",
+  "fetchedAt": "2027-01-01T01:14:08.413Z",
   "summary": {
-    "total": 342,
-    "merged": 189,
-    "open": 128,
-    "closed": 25,
-    "repositories": 14
+    "total": 522,
+    "merged": 370,
+    "open": 85,
+    "closed": 67,
+    "repositories": 18
   },
   "repositories": [
     {
@@ -16,7 +16,7 @@
       "merged": 1,
       "open": 2,
       "closed": 1,
-      "stars": 25426,
+      "stars": 25497,
       "public": true,
       "isContributor": true
     },
@@ -36,11 +36,11 @@
     },
     {
       "name": "hao-ai-lab/FastVideo",
-      "total": 17,
+      "total": 18,
       "merged": 5,
-      "open": 12,
+      "open": 13,
       "closed": 0,
-      "stars": 4885,
+      "stars": 4934,
       "public": true,
       "isContributor": true
     },
@@ -64,7 +64,7 @@
       "merged": 5,
       "open": 0,
       "closed": 6,
-      "stars": 13496,
+      "stars": 13561,
       "public": true,
       "isContributor": true
     },
@@ -90,12 +90,26 @@
       "closed": 0
     },
     {
+      "name": "RL-Align/recipes",
+      "total": 1,
+      "merged": 1,
+      "open": 0,
+      "closed": 0
+    },
+    {
+      "name": "RL-Align/rl-align-website",
+      "total": 1,
+      "merged": 1,
+      "open": 0,
+      "closed": 0
+    },
+    {
       "name": "RL-Align/RL-Kernel",
-      "total": 173,
-      "merged": 97,
-      "open": 75,
-      "closed": 1,
-      "stars": 497,
+      "total": 345,
+      "merged": 267,
+      "open": 36,
+      "closed": 42,
+      "stars": 526,
       "public": true,
       "isContributor": true
     },
@@ -105,9 +119,26 @@
       "merged": 5,
       "open": 11,
       "closed": 5,
-      "stars": 39740,
+      "stars": 40357,
       "public": true,
       "isContributor": false
+    },
+    {
+      "name": "verl-project/verl-omni",
+      "total": 3,
+      "merged": 3,
+      "open": 0,
+      "closed": 0,
+      "stars": 1912,
+      "public": true,
+      "isContributor": true
+    },
+    {
+      "name": "verl-project/verl-project.github.io",
+      "total": 1,
+      "merged": 1,
+      "open": 0,
+      "closed": 0
     },
     {
       "name": "vllm-project/vllm-omni",
@@ -115,17 +146,17 @@
       "merged": 8,
       "open": 2,
       "closed": 0,
-      "stars": 8328,
+      "stars": 8766,
       "public": true,
       "isContributor": true
     },
     {
       "name": "xdit-project/xDiT",
-      "total": 82,
-      "merged": 68,
-      "open": 8,
-      "closed": 6,
-      "stars": 2763,
+      "total": 83,
+      "merged": 73,
+      "open": 3,
+      "closed": 7,
+      "stars": 2765,
       "public": true,
       "isContributor": true
     }
@@ -139,7 +170,7 @@
       "url": "https://github.com/sgl-project/sglang/pull/52100",
       "status": "open",
       "createdAt": "2026-11-21T16:06:55Z",
-      "updatedAt": "2026-11-28T20:02:40Z",
+      "updatedAt": "2026-12-30T00:15:01Z",
       "mergedAt": null
     },
     {
@@ -150,7 +181,7 @@
       "url": "https://github.com/sgl-project/sglang/pull/52101",
       "status": "open",
       "createdAt": "2026-11-21T16:06:58Z",
-      "updatedAt": "2026-11-28T20:02:53Z",
+      "updatedAt": "2026-12-30T00:22:15Z",
       "mergedAt": null
     },
     {
@@ -260,7 +291,7 @@
       "url": "https://github.com/hao-ai-lab/FastVideo/pull/2139",
       "status": "open",
       "createdAt": "2026-12-03T21:04:39Z",
-      "updatedAt": "2026-12-11T02:59:21Z",
+      "updatedAt": "2026-12-23T23:27:08Z",
       "mergedAt": null
     },
     {
@@ -271,7 +302,7 @@
       "url": "https://github.com/hao-ai-lab/FastVideo/pull/2140",
       "status": "open",
       "createdAt": "2026-12-05T20:53:17Z",
-      "updatedAt": "2026-12-09T00:09:43Z",
+      "updatedAt": "2026-12-24T01:01:48Z",
       "mergedAt": null
     },
     {
@@ -348,7 +379,7 @@
       "url": "https://github.com/RL-Align/RL-Kernel/pull/1064",
       "status": "merged",
       "createdAt": "2026-12-09T22:12:49Z",
-      "updatedAt": "2026-12-10T15:46:47Z",
+      "updatedAt": "2026-12-30T02:45:24Z",
       "mergedAt": "2026-12-10T12:33:51Z"
     },
     {
@@ -359,7 +390,7 @@
       "url": "https://github.com/RL-Align/RL-Kernel/pull/1072",
       "status": "open",
       "createdAt": "2026-12-10T00:42:16Z",
-      "updatedAt": "2026-12-10T15:24:40Z",
+      "updatedAt": "2026-12-30T09:35:55Z",
       "mergedAt": null
     },
     {
@@ -370,19 +401,19 @@
       "url": "https://github.com/RL-Align/RL-Kernel/pull/1080",
       "status": "merged",
       "createdAt": "2026-12-10T11:46:17Z",
-      "updatedAt": "2026-12-11T18:25:00Z",
+      "updatedAt": "2026-12-30T02:45:10Z",
       "mergedAt": "2026-12-11T18:25:00Z"
     },
     {
       "repository": "RL-Align/RL-Kernel",
       "author": "fusheng-ji",
-      "number": 1041,
-      "title": "[Kimi-K3.1] Full-checkpoint strict logprob across the qualified TP/PP/CP/EP cells, with an exact checked-cell table (RFC #924 item 38)",
-      "url": "https://github.com/RL-Align/RL-Kernel/pull/1041",
-      "status": "open",
-      "createdAt": "2026-12-09T16:15:11Z",
-      "updatedAt": "2026-12-10T15:49:16Z",
-      "mergedAt": null
+      "number": 1062,
+      "title": "[Kimi-K3.1] Multi-update strict run on Miles + SGLang: per-step same-version logp and refreshed rollout weights (RFC #924 row 54)",
+      "url": "https://github.com/RL-Align/RL-Kernel/pull/1062",
+      "status": "merged",
+      "createdAt": "2026-12-09T19:01:39Z",
+      "updatedAt": "2026-12-31T22:48:56Z",
+      "mergedAt": "2026-12-28T01:36:48Z"
     },
     {
       "repository": "RL-Align/RL-Kernel",
@@ -394,6 +425,39 @@
       "createdAt": "2026-10-07T22:40:06Z",
       "updatedAt": "2026-11-28T18:41:46Z",
       "mergedAt": "2026-11-20T06:03:28Z"
+    },
+    {
+      "repository": "verl-project/verl-omni",
+      "author": "fusheng-ji",
+      "number": 1201,
+      "title": "[recipe, doc] feat: zero-mismatch MiniMax-H3 T2VA LoRA FlowGRPO with RL-Kernel",
+      "url": "https://github.com/verl-project/verl-omni/pull/1201",
+      "status": "merged",
+      "createdAt": "2026-12-25T03:53:27Z",
+      "updatedAt": "2026-12-25T06:02:32Z",
+      "mergedAt": "2026-12-25T06:02:26Z"
+    },
+    {
+      "repository": "verl-project/verl-omni",
+      "author": "fusheng-ji",
+      "number": 1234,
+      "title": "[diffusion, cfg, doc, tests] feat: allow matched cuDNN attention for actor and rollout",
+      "url": "https://github.com/verl-project/verl-omni/pull/1234",
+      "status": "merged",
+      "createdAt": "2026-12-28T15:14:24Z",
+      "updatedAt": "2026-12-30T10:19:48Z",
+      "mergedAt": "2026-12-30T10:16:10Z"
+    },
+    {
+      "repository": "verl-project/verl-omni",
+      "author": "fusheng-ji",
+      "number": 1233,
+      "title": "[diffusion, tests] fix: key the H3 video prompt cache on token IDs",
+      "url": "https://github.com/verl-project/verl-omni/pull/1233",
+      "status": "merged",
+      "createdAt": "2026-12-28T15:05:47Z",
+      "updatedAt": "2026-12-30T00:19:54Z",
+      "mergedAt": "2026-12-30T00:19:49Z"
     }
   ]
 }
