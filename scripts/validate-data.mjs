@@ -14,7 +14,7 @@ import site from "../src/_data/site.js";
 import openSource from "../src/_data/openSource.js";
 
 const root = resolve(import.meta.dirname, "..");
-const { selection, contributionDetails, repositoryMedia, repositoryIntros } = openSource();
+const { selection, contributionDetails, repositoryHighlights, repositoryMedia, repositoryIntros } = openSource();
 const contributionIds = new Set();
 for (const item of selection) {
   const key = `${item.repository}#${item.number}`;
@@ -47,6 +47,13 @@ for (const repository of new Set(selection.map(item => item.repository))) {
   const intro = repositoryIntros[repository];
   if (!intro?.text?.trim() || intro.source !== `https://github.com/${repository}`) {
     throw new Error(`Missing project introduction or upstream source for ${repository}`);
+  }
+}
+for (const [repository, highlights] of Object.entries(repositoryHighlights)) {
+  const numbers = highlights.flatMap(item => item.pullRequests);
+  if (!selectedRepositories.has(repository) || new Set(numbers).size !== numbers.length
+    || numbers.some(number => !contributionIds.has(`${repository}#${number}`))) {
+    throw new Error(`Contribution highlights for ${repository} must cite selected PRs once each`);
   }
 }
 const schema = JSON.parse(

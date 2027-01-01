@@ -6,18 +6,56 @@ import contributionDetails from "./openSourceDetails.js";
 
 const featured = (repository, number, description) => ({ repository, number, description });
 
-const repositorySummaries = {
-  "sgl-project/sglang": "Native Ovis-Image serving, tensor- and sequence-parallel numerical consistency, and request-local cache recovery.",
-  "Dao-AILab/flash-attention": "SM100 attention scheduling and NaN-safe KV-cache loads.",
-  "modelscope/DiffSynth-Studio": "Memory-efficient tiled Qwen-Image VAE encoding and decoding for high-resolution generation.",
-  "vllm-project/vllm-omni": "Wan VAE encoder parity, CFG-aware TeaCache isolation, and request-failure recovery for diffusion serving.",
-  "hao-ai-lab/FastVideo": "Native MAGI-2 audio-video inference, Triton attention and layout optimizations, and GPU memory reclamation during training.",
-  "xdit-project/xDiT": "Wan tensor-layout optimization, sequence-parallel numerical consistency, and distributed VAE coordination.",
-  "RL-Align/RL-Kernel": "Bitwise MiniMax H3 video and image rollout, distributed Kimi K3.1 log-probability replay, shared Megatron/vLLM MoE arithmetic, and bounded-memory log-probability gradients.",
+// Visible outcomes, one or two plain sentences each: the problem or change, then
+// the measured result. Test conditions and limits stay in openSourceDetails.js.
+// Every PR listed here must also be in the selection below.
+const highlight = (title, text, pullRequests = [], link = null) => ({ title, text, pullRequests, link });
+const repositoryHighlights = {
+  "RL-Align/RL-Kernel": [
+    highlight("Zero-mismatch MiniMax H3 training.", "Led the CUDA implementation that runs training and rollout on the same sharded model. Log-probabilities stayed identical through 100 LoRA FlowGRPO steps on H100 and B200.",
+      [], { label: "Report", url: "/#minimax-h3-zero-mismatch-report" }),
+    highlight("Faster H3 rollout.", "Cut a 768p video rollout from 48.9 s to 25.0 s on four H100s, with byte-identical output.", [1064]),
+    highlight("Kimi K3.1 at full size.", "Ran 10 LoRA updates of the 93-layer model on 32 B200s with 0 mismatched tokens out of 11.2 million. Rollout takes 1.19× the native time.",
+      [1062], { label: "Cost report", url: "https://github.com/RL-Align/RL-Kernel/pull/1063" }),
+    highlight("Leaner log-probability gradients.", "Reduced peak memory from 46.4 to 9.3 GiB and halved the time of the previous implementation in a 32K-token B200 test.", [495]),
+  ],
+  "verl-project/verl-omni": [
+    highlight("Zero-mismatch H3 recipe.", "Contributed the example that trains MiniMax H3 with RL-Kernel, without changing verl-omni’s own code.", [1201]),
+    highlight("Faster Wan training.", "Enabled matching cuDNN attention in the trainer and rollout. A DanceGRPO step takes 29% less time on B200 at the recipe’s video size.", [1234]),
+    highlight("Wrong-prompt fix.", "With prompt caching on, H3 requests could reuse another prompt’s features. Each prompt now has its own cache entry.", [1233]),
+  ],
+  "Dao-AILab/flash-attention": [
+    highlight("NaN-safe KV cache.", "Leftover values in unused cache slots could turn attention outputs into NaN on Blackwell GPUs. Loads now stop at the sequence length.", [2983]),
+    highlight("Cache-friendly scheduling.", "Adapted a tile order that averages 1.04× faster over 180 B200 test shapes; 42 of them get slower.", [2976]),
+  ],
+  "hao-ai-lab/FastVideo": [
+    highlight("Faster sparse attention.", "Fused the scatter and layout steps into one GPU kernel. Wan2.1-14B generates 1.155× faster on one B200, with identical frames.", [1900]),
+    highlight("Faster quantization-aware training.", "New attention tiling cuts a Wan2.1-1.3B training step by 10.9% on two B200s, with identical gradients.", [1899]),
+    highlight("Lower training memory.", "Freed 21 GiB that an unused text encoder kept allocated.", [2058]),
+    highlight("MAGI-2 Preview.", "Native text- and image-to-video with stereo audio. Generates 10-second clips with the 540p preset on two B200s.", [2139, 2140]),
+  ],
+  "sgl-project/sglang": [
+    highlight("Safe cache reuse.", "With TeaCache, a second Wan request could crash or hang. Repeated requests now match a fresh run bit for bit. Failed MiniMax H3 requests also return their cache slots.", [42422, 44806]),
+    highlight("Consistent multi-GPU attention.", "In exact mode, attention split across GPUs now gives the same bits as the unsplit kernel.", [43242]),
+    highlight("Ovis-Image 7B.", "Native serving through the OpenAI-compatible API, with tensor and sequence parallelism.", [52100, 52101]),
+  ],
+  "xdit-project/xDiT": [
+    highlight("Wan slowdown fixed.", "Traced a 9% gap to stock Diffusers to one missing memory-layout call. The fix closes the gap and cuts two-GPU latency by 6–7%, with identical output.", [861]),
+    highlight("Correct output at uneven sizes.", "Sequences that do not divide evenly across GPUs used to change the image. Tested Z-Image, Cosmos3, Qwen-Image, and LingBot-Video cases now match one GPU.", [851]),
+    highlight("Parallel modes that work together.", "Data parallelism now combines with sequence parallelism and parallel VAE decoding in legacy pipelines.", [902]),
+  ],
+  "modelscope/DiffSynth-Studio": [
+    highlight("Working VAE tiling for Qwen-Image.", "The tiled option was silently ignored. It now cuts decode memory from 8.5 to 2.4 GiB at 2048×2048, with no visible seams.", [1720]),
+  ],
+  "vllm-project/vllm-omni": [
+    highlight("One bad request no longer stops the engine.", "Failed requests are cleaned up and later ones keep running.", [8450]),
+    highlight("Correct Wan VAE encoding.", "The fused encoder now matches the standard one. Six failing precision tests pass.", [9321]),
+    highlight("Separate guidance caches.", "Conditional and unconditional passes no longer share TeaCache state.", [8475]),
+  ],
 };
 
 // Concise project descriptions grounded in the upstream README; contribution
-// summaries above describe Wenbo's own work separately.
+// highlights above describe Wenbo's own work separately.
 const repositoryIntros = {
   "sgl-project/sglang": {
     text: "An inference and serving framework for large language, vision-language, and diffusion models.",
@@ -48,6 +86,10 @@ const repositoryIntros = {
     source: "https://github.com/RL-Align/RL-Kernel",
     role: "Core Maintainer",
   },
+  "verl-project/verl-omni": {
+    text: "An RL training framework for diffusion and omni-modal models.",
+    source: "https://github.com/verl-project/verl-omni",
+  },
 };
 
 // Selection order expresses editorial priority within a repository. Sync only
@@ -75,8 +117,11 @@ const selection = [
   featured("RL-Align/RL-Kernel", 1064, "Enable QuACK GEMMs for MiniMax H3 on Hopper: median 768p rollout latency falls from 48.85 s to 25.00 s versus Triton on four H100s, with matching replay digests."),
   featured("RL-Align/RL-Kernel", 1072, "Run MiniMax H3 Image with deterministic FlashAttention 4; strict rollout and replay pass the end-to-end gates across Diffusers, SGLang, and vLLM-Omni on H100 and B200."),
   featured("RL-Align/RL-Kernel", 1080, "Bind Megatron training to the strict MoE layer shared with vLLM; H100 layer digests match across environments and Megatron/Miles routing replay passes."),
-  featured("RL-Align/RL-Kernel", 1041, "Check full-checkpoint Kimi K3.1 selected-token log-probabilities across qualified layouts on 16 and 32 B200s against a streamed single-GPU reference."),
-  featured("RL-Align/RL-Kernel", 495, "Implement memory-efficient CUDA log-probability backward: BF16 32768×151936 peak memory drops from 46.37 to 9.27 GiB on B200, trading throughput for memory."),
+  featured("RL-Align/RL-Kernel", 1062, "Run 10 strict LoRA updates of the full Kimi K3.1 model on 32 B200s; all 11,226,003 compared tokens have bit-identical training and rollout log-probabilities."),
+  featured("RL-Align/RL-Kernel", 495, "Implement memory-efficient CUDA log-probability backward: BF16 32768×151936 peak memory drops from 46.37 to 9.27 GiB and median time from 57.1 to 27.2 ms on B200 versus the previous backward."),
+  featured("verl-project/verl-omni", 1201, "Add the MiniMax H3 LoRA FlowGRPO example that runs the actor and rollout on RL-Kernel; log-probabilities match at all 100 steps on H100 and B200."),
+  featured("verl-project/verl-omni", 1234, "Allow cuDNN attention as a matched actor and rollout pair; a Wan2.1-1.3B DanceGRPO step takes 29% less time on two B200s at the recipe size."),
+  featured("verl-project/verl-omni", 1233, "Key the MiniMax H3 prompt cache on token IDs; requests with another prompt's features fall from 57 of 64 to 0 of 64 in the FlowGRPO test."),
 ];
 
 const cachePath = new URL("../../.cache/contributions.json", import.meta.url);
@@ -95,11 +140,11 @@ function readSnapshot() {
 }
 
 export default function ({ configurationOnly = false } = {}) {
-  if (configurationOnly) return { selection, contributionDetails, repositorySummaries, repositoryIntros, repositoryMedia, seedSnapshot, cachePath };
+  if (configurationOnly) return { selection, contributionDetails, repositoryHighlights, repositoryIntros, repositoryMedia, seedSnapshot, cachePath };
   const snapshot = readSnapshot();
-  const view = contributionPresentation(contributionView(snapshot, selection, repositorySummaries), contributionDetails);
+  const view = contributionPresentation(contributionView(snapshot, selection, repositoryHighlights), contributionDetails);
   return {
-    selection, contributionDetails, repositoryIntros, repositoryMedia, snapshot,
+    selection, contributionDetails, repositoryHighlights, repositoryIntros, repositoryMedia, snapshot,
     ...view,
   };
 }

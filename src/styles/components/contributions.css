@@ -73,8 +73,14 @@
   margin: 0;
 }
 
-.contribution-repository-summary {
-  margin: 8px 0 0;
+.contribution-highlights {
+  margin-top: 8px;
+}
+
+.contribution-highlight-link,
+.contribution-highlight-review {
+  margin-right: 4px;
+  white-space: nowrap;
 }
 
 .contribution-disclosure {
@@ -215,6 +221,11 @@
     min-height: 0;
   }
 
+  /* A text placeholder would only repeat the title directly below it. */
+  .contribution-repository > .entry-media-cell:has(.contribution-logo-fallback) {
+    display: none;
+  }
+
   .contribution-status {
     margin-top: 14px;
   }
@@ -226,6 +237,11 @@
   .contribution-repository-title a,
   .contribution-pr-link {
     min-height: var(--entry-control-height-mobile);
+  }
+
+  /* Inline padding enlarges the touch target without changing line spacing. */
+  .contribution-highlight-link {
+    padding-block: 15px;
   }
 
   .contribution-entries {

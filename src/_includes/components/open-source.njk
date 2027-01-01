@@ -44,7 +44,15 @@ SOFTWARE.
                 </div>
               </header>
               <p class="contribution-repository-intro type-body type-body--entry-description">{{ intro.text | escape }}</p>
-              <p class="contribution-repository-summary type-body type-body--entry-description"><strong>Contributions:</strong> {{ repository.technicalSummary | escape }}</p>
+              <ul class="contribution-highlights entry-contrib type-body type-body--entry-description">
+                {% for item in repository.highlights %}
+                <li><strong>{{ item.title | escape }}</strong> {{ item.text | escape }}&nbsp;<span class="contribution-highlight-evidence type-caption">
+                    {%- for pr in item.pullRequests %}<a class="contribution-highlight-link" href="{{ pr.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ repository.label | escape }} PR #{{ pr.number }}" title="{{ pr.title | escape }}">#{{ pr.number }}</a> {% endfor %}
+                    {%- if item.link %}<a class="contribution-highlight-link" href="{{ item.link.url }}"{% if not item.link.url.startsWith("/") %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.link.label | escape }}</a> {% endif %}
+                    {%- if item.inReview %}<span class="contribution-highlight-review">In review</span>{% endif -%}
+                  </span></li>
+                {% endfor %}
+              </ul>
               {% if repository.pullRequests.length %}
               <details class="contribution-disclosure">
                 <summary class="contribution-toggle type-caption" aria-label="Selected PRs — {{ repository.label | escape }}"><svg class="contribution-toggle-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 2 6 4-6 4Z"/></svg>Selected PRs</summary>

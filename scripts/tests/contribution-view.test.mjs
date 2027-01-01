@@ -3,11 +3,11 @@ import { test } from "node:test";
 import openSource from "../../src/_data/openSource.js";
 import { contributionView } from "../lib/contribution-view.mjs";
 
-const { selection, repositorySummaries, seedSnapshot: initialSnapshot } = openSource({ configurationOnly: true });
+const { selection, repositoryHighlights, seedSnapshot: initialSnapshot } = openSource({ configurationOnly: true });
 const mergedPRs = repository => repository.pullRequests.filter(pr => pr.status === "merged");
 const clone = value => JSON.parse(JSON.stringify(value));
 const expectedRepositoryOrder = [
-  "RL-Align/RL-Kernel",
+  "RL-Align/RL-Kernel", "verl-project/verl-omni",
   "Dao-AILab/flash-attention", "hao-ai-lab/FastVideo", "sgl-project/sglang",
   "xdit-project/xDiT", "modelscope/DiffSynth-Studio", "vllm-project/vllm-omni",
 ];
@@ -21,7 +21,7 @@ for (const pr of seedSnapshot.pullRequests) {
 for (const repo of seedSnapshot.repositories) {
   repo.isContributor = ["vllm-project/vllm-omni", "xdit-project/xDiT"].includes(repo.name);
 }
-const view = (snapshot = seedSnapshot, curated = selection, summaries = repositorySummaries) => contributionView(snapshot, curated, summaries);
+const view = (snapshot = seedSnapshot, curated = selection, highlights = repositoryHighlights) => contributionView(snapshot, curated, highlights);
 
 test("approved technical selection determines groups and displayed totals", () => {
   const result = view();
@@ -34,7 +34,7 @@ test("approved technical selection determines groups and displayed totals", () =
   assert.ok(!prs.some(pr => pr.repository === "xdit-project/xDiT" && [867, 826, 881, 844, 843].includes(pr.number)));
   assert.ok(!prs.some(pr => pr.repository === "vllm-project/vllm-omni" && pr.number === 8474));
   assert.ok(result.repositoryGroups.every(group => group.pullRequests.length <= 5));
-  assert.ok(result.repositoryGroups.every(group => group.technicalSummary === repositorySummaries[group.name]));
+  assert.ok(result.repositoryGroups.every(group => group.highlights.length === repositoryHighlights[group.name].length));
   assert.deepEqual(mergedPRs(result.repositoryGroups.find(group => group.name === "xdit-project/xDiT")).map(pr => pr.number), [861]);
   assert.deepEqual(mergedPRs(result.repositoryGroups.find(group => group.name === "sgl-project/sglang")), []);
 
@@ -80,8 +80,28 @@ test("a new merge changes display counts and preserves higher-priority open PRs"
   assert.equal(after.summary.open, before.summary.open - 1);
   assert.equal(after.summary.total, before.summary.total);
   assert.deepEqual(mergedPRs(after.repositoryGroups.find(repo => repo.name === merged.repository)).map(pr => pr.number), [42422]);
-  assert.equal(after.repositoryGroups.find(repo => repo.name === merged.repository).technicalSummary,
-    before.repositoryGroups.find(repo => repo.name === merged.repository).technicalSummary);
+  const safeCache = result => result.repositoryGroups.find(repo => repo.name === merged.repository)
+    .highlights.find(item => item.title === "Safe cache reuse.");
+  assert.equal(safeCache(before).inReview, true);
+  assert.equal(safeCache(after).inReview, false);
+  assert.equal(safeCache(after).text, safeCache(before).text);
+});
+
+test("highlights disappear with their hidden evidence", () => {
+  const snapshot = clone(seedSnapshot);
+  const fastVideo = () => view(snapshot).repositoryGroups.find(group => group.name === "hao-ai-lab/FastVideo").highlights;
+  const setStatus = (number, status) => {
+    snapshot.pullRequests.find(pr => pr.repository === "hao-ai-lab/FastVideo" && pr.number === number).status = status;
+  };
+  const magi = () => fastVideo().find(item => item.title === "MAGI-2 Preview.");
+  setStatus(2140, "closed");
+  assert.deepEqual(magi().pullRequests.map(pr => pr.number), [2139]);
+  setStatus(2139, "draft");
+  assert.equal(magi(), undefined);
+  assert.equal(fastVideo().length, repositoryHighlights["hao-ai-lab/FastVideo"].length - 1);
+  // A highlight that cites a report instead of PRs stays and is never "in review".
+  const report = view(snapshot).repositoryGroups.find(group => group.name === "RL-Align/RL-Kernel").highlights[0];
+  assert.deepEqual([report.link.label, report.pullRequests.length, report.inReview], ["Report", 0, false]);
 });
 
 test("five-per-repository cap preserves technical priority independently of status", () => {
@@ -113,6 +133,8 @@ test("the reviewed merges are included in the offline snapshot and grouped evide
   const result = view(initialSnapshot);
   const expected = [
     ["RL-Align/RL-Kernel", 1064], ["RL-Align/RL-Kernel", 1080], ["RL-Align/RL-Kernel", 495],
+    ["RL-Align/RL-Kernel", 1062], ["verl-project/verl-omni", 1201],
+    ["verl-project/verl-omni", 1234], ["verl-project/verl-omni", 1233],
     ["hao-ai-lab/FastVideo", 2058], ["Dao-AILab/flash-attention", 2983],
     ["sgl-project/sglang", 43242], ["sgl-project/sglang", 44806], ["vllm-project/vllm-omni", 9321],
     ["xdit-project/xDiT", 902], ["xdit-project/xDiT", 851],
@@ -136,18 +158,21 @@ test("unapproved PRs never fill empty slots and approved new repositories appear
   assert.equal(view(snapshot).summary.total, selection.length);
   const curated = [...selection, { repository: "example/new-project", number: 100,
     description: "Implement a reviewed CUDA attention kernel." }];
-  assert.throws(() => view(snapshot, curated), /Missing technical summary for example\/new-project/);
-  const result = view(snapshot, curated, { ...repositorySummaries, "example/new-project": "Submitted work on CUDA attention." });
+  assert.throws(() => view(snapshot, curated), /Missing contribution highlights for example\/new-project/);
+  const result = view(snapshot, curated, { ...repositoryHighlights,
+    "example/new-project": [{ title: "CUDA attention.", text: "Submitted a faster kernel.", pullRequests: [100], link: null }] });
   assert.equal(result.repositoryGroups[0].name, "example/new-project");
   assert.equal(result.summary.total, selection.length + 1);
 });
 
-test("missing or empty editorial summaries are rejected even when a repository is hidden", () => {
+test("missing or incomplete highlights are rejected even when a repository is hidden", () => {
   const snapshot = clone(seedSnapshot);
   for (const pr of snapshot.pullRequests) pr.status = "closed";
-  for (const summary of [undefined, "", "   ", 123]) {
-    assert.throws(() => view(snapshot, selection, { ...repositorySummaries, "sgl-project/sglang": summary }),
-      /Missing technical summary for sgl-project\/sglang/);
+  const complete = repositoryHighlights["sgl-project/sglang"][0];
+  for (const highlights of [undefined, [], "text", [{ ...complete, title: " " }], [{ ...complete, text: "" }],
+    [{ ...complete, pullRequests: [], link: null }], [{ ...complete, link: { label: "Report", url: "" } }]]) {
+    assert.throws(() => view(snapshot, selection, { ...repositoryHighlights, "sgl-project/sglang": highlights }),
+      /Missing contribution highlights for sgl-project\/sglang/);
   }
 });
 

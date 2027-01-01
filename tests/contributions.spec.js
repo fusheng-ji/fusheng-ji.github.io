@@ -5,20 +5,21 @@ import { contributionView } from "../scripts/lib/contribution-view.mjs";
 import { contributionPresentation } from "../scripts/lib/contribution-presentation.mjs";
 
 const content = openSource();
-const { selection, repositorySummaries, seedSnapshot } = openSource({ configurationOnly: true });
+const { selection, repositoryHighlights, seedSnapshot } = openSource({ configurationOnly: true });
 const selected = content.repositoryGroups.flatMap(group => group.pullRequests);
 const expectedRepositoryOrder = [
-  "RL-Align/RL-Kernel",
+  "RL-Align/RL-Kernel", "verl-project/verl-omni",
   "Dao-AILab/flash-attention", "hao-ai-lab/FastVideo", "sgl-project/sglang",
   "xdit-project/xDiT", "modelscope/DiffSynth-Studio", "vllm-project/vllm-omni",
 ];
 const env = new nunjucks.Environment(new nunjucks.FileSystemLoader("src/_includes"), { autoescape: true });
 env.addFilter("slugify", value => value.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
 const template = '{% import "components/ui.njk" as ui with context %}{% include "components/open-source.njk" %}';
+const withArtwork = content.repositoryGroups.filter(repo => content.repositoryMedia[repo.name]);
 const groupFor = (page, name) => page.locator(`[data-contribution-repository="${name}"]`);
 
 async function serveFixture(page, snapshot, curated = selection, repositoryMedia = content.repositoryMedia) {
-  const fixture = { ...contributionPresentation(contributionView(snapshot, curated, repositorySummaries), content.contributionDetails), repositoryMedia, repositoryIntros: content.repositoryIntros };
+  const fixture = { ...contributionPresentation(contributionView(snapshot, curated, repositoryHighlights), content.contributionDetails), repositoryMedia, repositoryIntros: content.repositoryIntros };
   const markup = env.renderString(template, { openSource: fixture });
   await page.unroute("http://127.0.0.1:4173/");
   await page.route("http://127.0.0.1:4173/", async route => {
@@ -39,7 +40,7 @@ async function expectNoOverflow(section, page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await section.evaluate(element => {
     const bounds = element.getBoundingClientRect();
-    return [...element.querySelectorAll(".contribution-media-stack, .contribution-logo, .contribution-repository-intro, .contribution-repository-summary, .contribution-repository-heading, .tag, .contribution-toggle, .contribution-entry, .contribution-pr-link")]
+    return [...element.querySelectorAll(".contribution-media-stack, .contribution-logo, .contribution-repository-intro, .contribution-highlights, .contribution-repository-heading, .tag, .contribution-toggle, .contribution-entry, .contribution-pr-link")]
       .filter(child => child.getClientRects().length)
       .every(child => {
         const box = child.getBoundingClientRect();
@@ -48,7 +49,7 @@ async function expectNoOverflow(section, page) {
   })).toBe(true);
 }
 
-test("repository summaries stay visible while selected open and merged evidence is rendered and initially collapsed", async ({ page }) => {
+test("contribution highlights stay visible while selected open and merged evidence is rendered and initially collapsed", async ({ page }) => {
   const apiRequests = [];
   page.on("request", request => { if (new URL(request.url()).hostname === "api.github.com") apiRequests.push(request.url()); });
   await page.goto("/#open-source");
@@ -66,13 +67,13 @@ test("repository summaries stay visible while selected open and merged evidence 
     visibleOrder.map(name => name.split("/")[1]));
   await expect(section.locator(".contribution-repository-stars")).toHaveCount(0);
   await expect(groupFor(page, "nerfstudio-project/gsplat")).toHaveCount(0);
-  await expect(section.locator(".contribution-repository-summary:visible")).toHaveCount(content.repositoryGroups.length);
+  await expect(section.locator(".contribution-highlights:visible")).toHaveCount(content.repositoryGroups.length);
   await expect(section.locator(".contribution-repository-intro:visible")).toHaveCount(content.repositoryGroups.length);
   await expect(section.locator(".contribution-categories, [data-contribution-category], .entry-media-cell .tag")).toHaveCount(0);
   await expect(section.locator(".contribution-entry")).toHaveCount(selected.length);
   await expect(section.locator(".contribution-entry:visible, details[open]")).toHaveCount(0);
   await expect(section.locator(".contributions-stats, .contributions-sync, .contributions-view-all, .contributions-filters, .contributions-pagination, time")).toHaveCount(0);
-  await expect(section.locator(".contribution-logo img")).toHaveCount(content.repositoryGroups.length);
+  await expect(section.locator(".contribution-logo img")).toHaveCount(withArtwork.length);
   await expect(section.locator(".contribution-section, .contribution-section-title")).toHaveCount(0);
   await expect(section.locator(".contributions-list > .contribution-repository")).toHaveCount(content.repositoryGroups.length);
   const rows = await section.locator(".contribution-repository").evaluateAll(elements => elements.map(element => {
@@ -86,20 +87,34 @@ test("repository summaries stay visible while selected open and merged evidence 
   for (const repo of content.repositoryGroups) {
     const group = groupFor(page, repo.name);
     const media = content.repositoryMedia[repo.name];
-    await expect(group.locator(".entry-media-cell img")).toHaveAttribute("src", media.src);
-    await expect(group.locator(".entry-media-cell img")).toHaveAttribute("alt", media.alt);
-    await expect(group.locator(".entry-media-cell img")).toHaveAttribute("width", String(media.width));
-    await expect(group.locator(".entry-media-cell img")).toHaveAttribute("height", String(media.height));
-    await expect(group.locator(".entry-media-cell img")).toHaveAttribute("loading", "lazy");
+    if (media) {
+      await expect(group.locator(".entry-media-cell img")).toHaveAttribute("src", media.src);
+      await expect(group.locator(".entry-media-cell img")).toHaveAttribute("alt", media.alt);
+      await expect(group.locator(".entry-media-cell img")).toHaveAttribute("width", String(media.width));
+      await expect(group.locator(".entry-media-cell img")).toHaveAttribute("height", String(media.height));
+      await expect(group.locator(".entry-media-cell img")).toHaveAttribute("loading", "lazy");
+    } else {
+      await expect(group.locator(".contribution-logo-fallback")).toHaveText(repo.label);
+    }
     await expect(group.locator(".entry-content-cell .contribution-categories")).toHaveCount(0);
     await expect(group.locator(".contribution-repository-title a")).toHaveText(repo.label);
     await expect(group.locator(".contribution-repository-title a")).toHaveAttribute("href", repo.url);
     await expect(group.locator(".contribution-repository-intro")).toHaveText(content.repositoryIntros[repo.name].text);
-    await expect(group.locator(".contribution-repository-summary")).toHaveText(`Contributions: ${repo.technicalSummary}`);
+    await expect(group.locator(".contribution-highlights")).toBeVisible();
+    const highlights = group.locator(".contribution-highlights > li");
+    await expect(highlights).toHaveCount(repo.highlights.length);
+    for (const [index, item] of repo.highlights.entries()) {
+      const row = highlights.nth(index);
+      await expect(row.locator("strong")).toHaveText(item.title);
+      await expect(row).toContainText(item.text);
+      expect(await row.locator(".contribution-highlight-link").evaluateAll(links => links.map(link => link.getAttribute("href"))))
+        .toEqual([...item.pullRequests.map(pr => pr.url), ...(item.link ? [item.link.url] : [])]);
+      await expect(row.locator(".contribution-highlight-review")).toHaveCount(Number(item.inReview));
+    }
     expect(await group.locator(".entry-content-cell").evaluate(element => {
       const intro = element.querySelector(".contribution-repository-intro");
       return intro.previousElementSibling.classList.contains("contribution-repository-head")
-        && intro.nextElementSibling.classList.contains("contribution-repository-summary");
+        && intro.nextElementSibling.classList.contains("contribution-highlights");
     })).toBe(true);
     await expect(group.locator("details")).toHaveCount(Number(repo.pullRequests.length > 0));
     await expect(group.locator(".contribution-entry")).toHaveCount(repo.pullRequests.length);
@@ -152,7 +167,7 @@ test("status transitions add independent native disclosures and reload restores 
   const allOpen = await serveFixture(page, snapshot);
   await expect(page.locator(".contribution-disclosure")).toHaveCount(allOpen.repositoryGroups.length);
   await expect(page.locator('[data-contribution-state="open"]')).toHaveCount(selection.length);
-  await expect(page.locator(".contribution-repository-summary:visible")).toHaveCount(new Set(selection.map(pr => pr.repository)).size);
+  await expect(page.locator(".contribution-highlights:visible")).toHaveCount(new Set(selection.map(pr => pr.repository)).size);
   for (const pr of snapshot.pullRequests) {
     if ([42422, 2976].includes(pr.number)) { pr.status = "merged"; pr.mergedAt = "2026-10-26T06:17:00Z"; }
     if (pr.repository === "RL-Align/RL-Kernel") pr.status = "closed";
@@ -192,7 +207,7 @@ test("summaries and native selected PR disclosures work without JavaScript", asy
   const page = await context.newPage();
   await page.goto(`${baseURL}/#open-source`);
   const section = page.locator("#open-source-section");
-  await expect(section.locator(".contribution-repository-summary:visible")).toHaveCount(content.repositoryGroups.length);
+  await expect(section.locator(".contribution-highlights:visible")).toHaveCount(content.repositoryGroups.length);
   await expect(section.locator(".contribution-entry:visible")).toHaveCount(0);
   await expect(section.locator(".contribution-repository-intro:visible")).toHaveCount(content.repositoryGroups.length);
   await openEvidence(section);
@@ -213,6 +228,11 @@ test("navigation and disclosure keyboard activation preserve visible focus", asy
   test.skip(!repo, "Live snapshot has no selected evidence; fixture test covers disclosures");
   const group = groupFor(page, repo.name);
   await group.locator(".contribution-repository-title a").focus();
+  const highlightLinks = group.locator(".contribution-highlight-link");
+  for (let index = 0; index < await highlightLinks.count(); index++) {
+    await page.keyboard.press("Tab");
+    await expect(highlightLinks.nth(index)).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   const toggle = group.locator("summary");
   await expect(toggle).toBeFocused();
@@ -268,14 +288,14 @@ test("logos and project introductions align and collapsed and expanded contribut
     }
     const geometry = await section.evaluate(section => {
       const headingLeft = section.querySelector("h2").getBoundingClientRect().left;
-      return Array.from(section.querySelectorAll(".contribution-repository"), article => {
+      return Array.from(section.querySelectorAll(".contribution-repository:has(.contribution-logo img)"), article => {
         const box = article.getBoundingClientRect();
         const media = article.querySelector(".entry-media-cell").getBoundingClientRect();
         const content = article.querySelector(".entry-content-cell").getBoundingClientRect();
         const logo = article.querySelector(".contribution-logo").getBoundingClientRect();
         const intro = article.querySelector(".contribution-repository-intro").getBoundingClientRect();
         const title = article.querySelector(".contribution-repository-title").getBoundingClientRect();
-        const summary = article.querySelector(".contribution-repository-summary").getBoundingClientRect();
+        const summary = article.querySelector(".contribution-highlights").getBoundingClientRect();
         const imageStyle = getComputedStyle(article.querySelector("img"));
         const image = article.querySelector("img");
         const imageBox = image.getBoundingClientRect();

@@ -36,8 +36,12 @@ preserves the current sequence, with at most five PRs per repository. Both Open 
 inside native, initially closed `Selected PRs` disclosures. Each PR has an accessible
 status icon and short PR link, without tags or a repeated Open/Merged caption; drafts
 and closed-unmerged PRs are excluded.
-Repository logos, project introductions, and contribution summaries
-remain visible when evidence is collapsed. Expanded evidence follows technical
+Repository logos, project introductions, and contribution highlights
+remain visible when evidence is collapsed. Each highlight is a short bold title, one
+or two plain sentences with the key result, and links to its PRs. A highlight loses
+the links of closed or draft PRs, disappears when none of its PRs remain, and is
+labelled "In review" while none of them is merged. Repositories without an official
+logo show their name instead, on wide screens only. Expanded evidence follows technical
 topics: a compact mechanism-and-result paragraph, then a short PR link. Keep
 hardware/model conditions and material numerical or support limits with the result.
 Reviewed dependencies, such as the MAGI-2 image-conditioning follow-up, can have
@@ -45,7 +49,7 @@ an explicit sequence label. Independent patches stay parallel. Narratives are jo
 so a hidden PR removes its explanation and an incomplete chain loses its label.
 The section is static HTML with no browser API calls, filters, or pagination.
 
-Edit `selection` and repository summaries in
+Edit `selection` and `repositoryHighlights` in
 `src/_data/openSource.js`. Edit repository order, topic text, short link labels,
 mechanisms, validation scope, and sequence declarations in
 `src/_data/openSourceDetails.js`. Its organization follows the public profile README;
